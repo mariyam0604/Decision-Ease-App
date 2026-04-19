@@ -769,16 +769,16 @@ export default function DecisionEaseApp() {
 
   // ========== RENDER ==========
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-muted-deep via-muted-wash to-muted-canvas">
       <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9IjAuMDUiIHN0cm9rZS13aWR0aD0iMSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNncmlkKSIvPjwvc3ZnPg==')] opacity-40"></div>
       
       <div className="relative max-w-7xl mx-auto p-6">
         {/* Header */}
         <div className="text-center mb-12 pt-8">
-          <h1 className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 mb-3 tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+          <h1 className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-300/90 via-purple-300/80 to-violet-400/85 mb-3 tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             DecisionEase
           </h1>
-          <p className="text-cyan-300 text-lg font-light tracking-wide">Eliminate decision fatigue • Live intentionally</p>
+          <p className="text-purple-200/85 text-lg font-light tracking-wide">Eliminate decision fatigue • Live intentionally</p>
         </div>
 
         {/* Module Selector */}
@@ -793,8 +793,8 @@ export default function DecisionEaseApp() {
               onClick={() => { setActiveModule(module.id); setActiveTab("dashboard"); }}
               className={`flex-1 py-4 px-6 rounded-xl font-bold text-lg transition-all duration-300 ${
                 activeModule === module.id
-                  ? 'bg-gradient-to-r from-cyan-500 to-purple-500 text-white shadow-2xl scale-105'
-                  : 'text-gray-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-gradient-to-r from-violet-600 to-purple-700 text-white shadow-2xl scale-105'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
               }`}
             >
               <span className="mr-2">{module.icon}</span>
@@ -811,8 +811,8 @@ export default function DecisionEaseApp() {
               onClick={() => setActiveTab(tab)}
               className={`flex-1 py-3 px-4 rounded-xl font-semibold capitalize transition-all ${
                 activeTab === tab
-                  ? 'bg-white/10 text-white border-2 border-cyan-400'
-                  : 'bg-white/5 text-gray-400 hover:bg-white/10 border-2 border-transparent'
+                  ? 'bg-white/10 text-white border-2 border-violet-400/50'
+                  : 'bg-white/5 text-zinc-400 hover:bg-white/10 border-2 border-transparent'
               }`}
             >
               {tab}
@@ -828,7 +828,7 @@ export default function DecisionEaseApp() {
               <h3 className="text-2xl font-bold text-white mb-4">Meal Context</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="text-cyan-300 font-semibold mb-2 block">Meal Type</label>
+                  <label className="text-purple-200/85 font-semibold mb-2 block">Meal Type</label>
                   <div className="grid grid-cols-3 gap-2">
                     {["Breakfast", "Lunch", "Dinner"].map(type => (
                       <button
@@ -836,7 +836,7 @@ export default function DecisionEaseApp() {
                         onClick={() => setMealContext({...mealContext, mealType: type.toLowerCase()})}
                         className={`py-2 px-4 rounded-lg font-semibold transition ${
                           mealContext.mealType === type.toLowerCase()
-                            ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white'
+                            ? 'bg-gradient-to-r from-purple-600 to-violet-700 text-white'
                             : 'bg-white/10 text-gray-300 hover:bg-white/20'
                         }`}
                       >
@@ -846,7 +846,7 @@ export default function DecisionEaseApp() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-cyan-300 font-semibold mb-2 block">Time Available: {mealContext.timeAvailable} min</label>
+                  <label className="text-purple-200/85 font-semibold mb-2 block">Time Available: {mealContext.timeAvailable} min</label>
                   <input
                     type="range"
                     min="10"
@@ -857,7 +857,7 @@ export default function DecisionEaseApp() {
                   />
                 </div>
                 <div>
-                  <label className="text-cyan-300 font-semibold mb-2 block">Energy Level</label>
+                  <label className="text-purple-200/85 font-semibold mb-2 block">Energy Level</label>
                   <div className="grid grid-cols-3 gap-2">
                     {["low", "medium", "high"].map(level => (
                       <button
@@ -865,7 +865,7 @@ export default function DecisionEaseApp() {
                         onClick={() => setMealContext({...mealContext, energyLevel: level})}
                         className={`py-2 px-4 rounded-lg font-semibold capitalize transition ${
                           mealContext.energyLevel === level
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white'
+                            ? 'bg-gradient-to-r from-violet-600 to-purple-700 text-white'
                             : 'bg-white/10 text-gray-300 hover:bg-white/20'
                         }`}
                       >
@@ -879,7 +879,7 @@ export default function DecisionEaseApp() {
 
             {/* Decision Display */}
             {currentMealDecision ? (
-              <div className="bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl p-8 shadow-2xl border border-purple-400/50">
+              <div className="bg-gradient-to-br from-violet-800 via-purple-900 to-violet-900 rounded-2xl p-8 shadow-2xl border border-violet-500/35">
                 <h2 className="text-3xl font-black text-white mb-4">{currentMealDecision.suggestion.name}</h2>
                 <div className="bg-white/20 backdrop-blur rounded-xl p-4 mb-4">
                   <div className="grid grid-cols-3 gap-4 text-white text-sm">
@@ -901,7 +901,7 @@ export default function DecisionEaseApp() {
                   </button>
                   <button
                     onClick={() => handleMealFeedback(true)}
-                    className="flex-1 bg-white hover:bg-gray-100 py-3 rounded-xl font-bold text-purple-600 transition"
+                    className="flex-1 bg-white hover:bg-zinc-100 py-3 rounded-xl font-bold text-violet-700 transition"
                   >
                     ✅ Cook This
                   </button>
@@ -911,7 +911,7 @@ export default function DecisionEaseApp() {
               <div className="text-center py-20">
                 <button
                   onClick={generateMealDecision}
-                  className="bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 text-white text-2xl font-black py-6 px-16 rounded-2xl shadow-2xl hover:scale-105 transition-transform"
+                  className="bg-gradient-to-r from-violet-600 via-purple-700 to-violet-800 text-white text-2xl font-black py-6 px-16 rounded-2xl shadow-2xl hover:scale-105 transition-transform"
                 >
                   ✨ Decide My Meal
                 </button>
@@ -925,7 +925,7 @@ export default function DecisionEaseApp() {
             <h3 className="text-2xl font-bold text-white">Meal Preferences</h3>
             
             <div>
-              <label className="text-cyan-300 font-semibold mb-2 block">Preferred Cuisines</label>
+              <label className="text-purple-200/85 font-semibold mb-2 block">Preferred Cuisines</label>
               <div className="flex flex-wrap gap-2">
                 {cuisines.map(cuisine => (
                   <button
@@ -938,7 +938,7 @@ export default function DecisionEaseApp() {
                     }}
                     className={`px-4 py-2 rounded-lg font-semibold capitalize transition ${
                       mealPreferences.preferredCuisines?.includes(cuisine)
-                        ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white'
+                        ? 'bg-gradient-to-r from-purple-600 to-violet-700 text-white'
                         : 'bg-white/10 text-gray-300 hover:bg-white/20'
                     }`}
                   >
@@ -949,7 +949,7 @@ export default function DecisionEaseApp() {
             </div>
 
             <div>
-              <label className="text-cyan-300 font-semibold mb-2 block">Dietary Restrictions</label>
+              <label className="text-purple-200/85 font-semibold mb-2 block">Dietary Restrictions</label>
               <div className="flex flex-wrap gap-2">
                 {["vegetarian", "vegan", "gluten-free", "dairy-free"].map(diet => (
                   <button
@@ -962,7 +962,7 @@ export default function DecisionEaseApp() {
                     }}
                     className={`px-4 py-2 rounded-lg font-semibold capitalize transition ${
                       mealPreferences.dietaryRestrictions?.includes(diet)
-                        ? 'bg-cyan-500 text-white'
+                        ? 'bg-violet-600 text-white'
                         : 'bg-white/10 text-gray-300 hover:bg-white/20'
                     }`}
                   >
@@ -973,7 +973,7 @@ export default function DecisionEaseApp() {
             </div>
 
             <div>
-              <label className="text-cyan-300 font-semibold mb-2 block">Allergies</label>
+              <label className="text-purple-200/85 font-semibold mb-2 block">Allergies</label>
               <div className="flex gap-2 mb-2">
                 <input
                   type="text"
@@ -1001,21 +1001,21 @@ export default function DecisionEaseApp() {
                       });
                     }
                   }}
-                  className="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-lg font-semibold"
+                  className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-semibold"
                 >
                   Add
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {mealPreferences.allergies?.map(allergy => (
-                  <span key={allergy} className="bg-red-500 text-white px-3 py-1 rounded-lg flex items-center gap-2">
+                  <span key={allergy} className="bg-rose-900/70 text-rose-100 px-3 py-1 rounded-lg flex items-center gap-2 border border-rose-400/25">
                     {allergy}
                     <button
                       onClick={() => setMealPreferences({
                         ...mealPreferences,
                         allergies: mealPreferences.allergies.filter(a => a !== allergy)
                       })}
-                      className="hover:bg-red-600 rounded"
+                      className="hover:bg-rose-800/70 rounded"
                     >
                       <X size={14} />
                     </button>
@@ -1030,12 +1030,12 @@ export default function DecisionEaseApp() {
           <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-6 border border-white/20">
             <h3 className="text-2xl font-bold text-white mb-4">Meal History</h3>
             {mealHistory.length === 0 ? (
-              <p className="text-gray-400 text-center py-8">No meal decisions yet</p>
+              <p className="text-zinc-400 text-center py-8">No meal decisions yet</p>
             ) : (
               <div className="space-y-3">
                 {mealHistory.slice(0, 10).map((item, idx) => (
                   <div key={idx} className={`p-4 rounded-xl border-2 ${
-                    item.userAccepted ? 'bg-green-500/20 border-green-400' : 'bg-red-500/20 border-red-400'
+                    item.userAccepted ? 'bg-violet-500/15 border-violet-400/35' : 'bg-rose-900/30 border-rose-400/30'
                   }`}>
                     <div className="flex justify-between items-start">
                       <div>
@@ -1058,7 +1058,7 @@ export default function DecisionEaseApp() {
               <h3 className="text-2xl font-bold text-white mb-4">Today's Context</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="text-cyan-300 font-semibold mb-2 block">Weather</label>
+                  <label className="text-purple-200/85 font-semibold mb-2 block">Weather</label>
                   <div className="grid grid-cols-5 gap-2">
                     {['cold', 'cool', 'moderate', 'warm', 'hot'].map(w => (
                       <button
@@ -1066,7 +1066,7 @@ export default function DecisionEaseApp() {
                         onClick={() => setWardrobeContext({...wardrobeContext, weather: w})}
                         className={`py-2 px-3 rounded-lg font-semibold capitalize transition ${
                           wardrobeContext.weather === w
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white'
+                            ? 'bg-gradient-to-r from-violet-600 to-purple-700 text-white'
                             : 'bg-white/10 text-gray-300 hover:bg-white/20'
                         }`}
                       >
@@ -1076,7 +1076,7 @@ export default function DecisionEaseApp() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-cyan-300 font-semibold mb-2 block">Calendar Event</label>
+                  <label className="text-purple-200/85 font-semibold mb-2 block">Calendar Event</label>
                   <select
                     value={wardrobeContext.eventType}
                     onChange={(e) => setWardrobeContext({...wardrobeContext, eventType: e.target.value})}
@@ -1091,18 +1091,18 @@ export default function DecisionEaseApp() {
             </div>
 
             {currentOutfit ? (
-              <div className="bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl p-8 shadow-2xl border border-indigo-400/50">
+              <div className="bg-gradient-to-br from-violet-900 via-purple-950 to-violet-900 rounded-2xl p-8 shadow-2xl border border-violet-500/35">
                 <h2 className="text-3xl font-black text-white mb-6">Your Outfit</h2>
                 <div className="grid grid-cols-2 gap-4 mb-6">
                   {["top", "bottom", "shoes"].map(part => (
                     <div key={part} className="bg-white/20 backdrop-blur rounded-xl p-4">
-                      <div className="text-sm font-semibold text-cyan-200 mb-1 capitalize">{part}</div>
+                      <div className="text-sm font-semibold text-violet-200/80 mb-1 capitalize">{part}</div>
                       <div className="text-white font-bold">{currentOutfit.outfit[part].name}</div>
                       <div className="text-sm text-gray-200">Color: {currentOutfit.outfit[part].color}</div>
                     </div>
                   ))}
                   <div className="bg-white/20 backdrop-blur rounded-xl p-4">
-                    <div className="text-sm font-semibold text-cyan-200 mb-1">Accessories</div>
+                    <div className="text-sm font-semibold text-violet-200/80 mb-1">Accessories</div>
                     {currentOutfit.outfit.accessories.length > 0 ? (
                       currentOutfit.outfit.accessories.map((acc, i) => (
                         <div key={i} className="text-white text-sm">{acc.name}</div>
@@ -1125,7 +1125,7 @@ export default function DecisionEaseApp() {
                   </button>
                   <button
                     onClick={() => handleOutfitFeedback(true)}
-                    className="flex-1 bg-white hover:bg-gray-100 py-3 rounded-xl font-bold text-indigo-600 transition"
+                    className="flex-1 bg-white hover:bg-gray-100 py-3 rounded-xl font-bold text-violet-700 transition"
                   >
                     ✅ Wear This
                   </button>
@@ -1135,7 +1135,7 @@ export default function DecisionEaseApp() {
               <div className="text-center py-20">
                 <button
                   onClick={generateOutfit}
-                  className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white text-2xl font-black py-6 px-16 rounded-2xl shadow-2xl hover:scale-105 transition-transform"
+                  className="bg-gradient-to-r from-violet-600 via-purple-700 to-violet-800 text-white text-2xl font-black py-6 px-16 rounded-2xl shadow-2xl hover:scale-105 transition-transform"
                 >
                   ✨ Create My Outfit
                 </button>
@@ -1149,7 +1149,7 @@ export default function DecisionEaseApp() {
             <h3 className="text-2xl font-bold text-white">Style Profile</h3>
             
             <div>
-              <label className="text-cyan-300 font-semibold mb-2 block">Style Preferences</label>
+              <label className="text-purple-200/85 font-semibold mb-2 block">Style Preferences</label>
               <div className="flex flex-wrap gap-2 mb-2">
                 {styles.map(style => (
                   <button
@@ -1162,7 +1162,7 @@ export default function DecisionEaseApp() {
                     }}
                     className={`px-4 py-2 rounded-lg font-semibold capitalize transition ${
                       wardrobePreferences.stylePreferences?.includes(style)
-                        ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white'
+                        ? 'bg-gradient-to-r from-violet-600 to-purple-700 text-white'
                         : 'bg-white/10 text-gray-300 hover:bg-white/20'
                     }`}
                   >
@@ -1181,7 +1181,7 @@ export default function DecisionEaseApp() {
                 />
                 <button
                   onClick={addCustomStyle}
-                  className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold"
+                  className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg font-semibold"
                 >
                   Add
                 </button>
@@ -1189,7 +1189,7 @@ export default function DecisionEaseApp() {
             </div>
 
             <div>
-              <label className="text-cyan-300 font-semibold mb-2 block">Colors to Avoid</label>
+              <label className="text-purple-200/85 font-semibold mb-2 block">Colors to Avoid</label>
               <div className="flex gap-2 mb-2">
                 <input
                   type="text"
@@ -1201,21 +1201,21 @@ export default function DecisionEaseApp() {
                 />
                 <button
                   onClick={addCustomColor}
-                  className="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-lg font-semibold"
+                  className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-semibold"
                 >
                   Add
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {wardrobePreferences.avoidedColors?.map(color => (
-                  <span key={color} className="bg-red-500 text-white px-3 py-1 rounded-lg flex items-center gap-2 capitalize">
+                  <span key={color} className="bg-rose-900/70 text-rose-100 px-3 py-1 rounded-lg flex items-center gap-2 capitalize border border-rose-400/25">
                     {color}
                     <button
                       onClick={() => setWardrobePreferences({
                         ...wardrobePreferences,
                         avoidedColors: wardrobePreferences.avoidedColors.filter(c => c !== color)
                       })}
-                      className="hover:bg-red-600 rounded"
+                      className="hover:bg-rose-800/70 rounded"
                     >
                       <X size={14} />
                     </button>
@@ -1227,7 +1227,7 @@ export default function DecisionEaseApp() {
             <div className="pt-4 border-t border-white/20">
               <button
                 onClick={() => setEditingCloset(!editingCloset)}
-                className="w-full bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-bold py-3 rounded-xl hover:scale-105 transition-transform"
+                className="w-full bg-gradient-to-r from-violet-600 to-purple-700 text-white font-bold py-3 rounded-xl hover:scale-105 transition-transform"
               >
                 {editingCloset ? "Done Editing" : "✏️ Edit My Virtual Closet"}
               </button>
@@ -1275,7 +1275,7 @@ export default function DecisionEaseApp() {
                 </div>
                 <button
                   onClick={addClothingItem}
-                  className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 rounded-lg transition"
+                  className="w-full bg-gradient-to-r from-violet-700 to-purple-800 hover:from-violet-600 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition"
                 >
                   + Add Item
                 </button>
@@ -1283,7 +1283,7 @@ export default function DecisionEaseApp() {
                 <div className="space-y-3 max-h-96 overflow-y-auto">
                   {Object.entries(userWardrobe).map(([category, items]) => (
                     <div key={category}>
-                      <h5 className="text-lg font-bold text-cyan-300 capitalize mb-2">{category}</h5>
+                      <h5 className="text-lg font-bold text-purple-200/85 capitalize mb-2">{category}</h5>
                       <div className="grid grid-cols-2 gap-2">
                         {items.map(item => (
                           <div key={item.id} className="bg-white/10 p-3 rounded-lg flex justify-between items-center">
@@ -1293,7 +1293,7 @@ export default function DecisionEaseApp() {
                             </div>
                             <button
                               onClick={() => removeClothingItem(category, item.id)}
-                              className="text-red-400 hover:text-red-300"
+                              className="text-rose-300 hover:text-rose-200"
                             >
                               <Trash2 size={16} />
                             </button>
@@ -1312,12 +1312,12 @@ export default function DecisionEaseApp() {
           <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-6 border border-white/20">
             <h3 className="text-2xl font-bold text-white mb-4">Outfit History</h3>
             {wardrobeHistory.length === 0 ? (
-              <p className="text-gray-400 text-center py-8">No outfits created yet</p>
+              <p className="text-zinc-400 text-center py-8">No outfits created yet</p>
             ) : (
               <div className="space-y-3">
                 {wardrobeHistory.slice(0, 10).map((item, idx) => (
                   <div key={idx} className={`p-4 rounded-xl border-2 ${
-                    item.userAccepted ? 'bg-green-500/20 border-green-400' : 'bg-red-500/20 border-red-400'
+                    item.userAccepted ? 'bg-violet-500/15 border-violet-400/35' : 'bg-rose-900/30 border-rose-400/30'
                   }`}>
                     <div className="flex justify-between items-start">
                       <div>
@@ -1342,7 +1342,7 @@ export default function DecisionEaseApp() {
               <h3 className="text-2xl font-bold text-white mb-4">Current Context</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="text-cyan-300 font-semibold mb-2 block">
+                  <label className="text-purple-200/85 font-semibold mb-2 block">
                     Current Time: {taskContext.currentTime}:00
                   </label>
                   <input
@@ -1351,11 +1351,11 @@ export default function DecisionEaseApp() {
                     max="22"
                     value={taskContext.currentTime}
                     onChange={(e) => setTaskContext({...taskContext, currentTime: parseInt(e.target.value)})}
-                    className="w-full accent-cyan-500"
+                    className="w-full accent-violet-500"
                   />
                 </div>
                 <div>
-                  <label className="text-cyan-300 font-semibold mb-2 block">Energy Level</label>
+                  <label className="text-purple-200/85 font-semibold mb-2 block">Energy Level</label>
                   <div className="grid grid-cols-3 gap-2">
                     {["low", "medium", "high"].map(level => (
                       <button
@@ -1363,7 +1363,7 @@ export default function DecisionEaseApp() {
                         onClick={() => setTaskContext({...taskContext, energyLevel: level})}
                         className={`py-2 px-4 rounded-lg font-semibold capitalize transition ${
                           taskContext.energyLevel === level
-                            ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white'
+                            ? 'bg-gradient-to-r from-violet-600 to-purple-700 text-white'
                             : 'bg-white/10 text-gray-300 hover:bg-white/20'
                         }`}
                       >
@@ -1373,7 +1373,7 @@ export default function DecisionEaseApp() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-cyan-300 font-semibold mb-2 block">Time Available: {taskContext.timeAvailable} min</label>
+                  <label className="text-purple-200/85 font-semibold mb-2 block">Time Available: {taskContext.timeAvailable} min</label>
                   <input
                     type="range"
                     min="15"
@@ -1381,7 +1381,7 @@ export default function DecisionEaseApp() {
                     step="15"
                     value={taskContext.timeAvailable}
                     onChange={(e) => setTaskContext({...taskContext, timeAvailable: parseInt(e.target.value)})}
-                    className="w-full accent-cyan-500"
+                    className="w-full accent-violet-500"
                   />
                 </div>
               </div>
@@ -1390,7 +1390,7 @@ export default function DecisionEaseApp() {
             {/* Decision Display */}
             {currentTask ? (
               currentTask.task ? (
-                <div className="bg-gradient-to-br from-blue-600 to-cyan-600 rounded-2xl p-8 shadow-2xl border border-blue-400/50">
+                <div className="bg-gradient-to-br from-violet-800 via-purple-900 to-violet-900 rounded-2xl p-8 shadow-2xl border border-violet-500/35">
                   <div className="flex items-center gap-3 mb-4">
                     <h2 className="text-3xl font-black text-white flex-1">{currentTask.task.title}</h2>
                     <span className="bg-white/20 px-3 py-1 rounded-lg text-white font-bold text-sm">
@@ -1471,19 +1471,19 @@ export default function DecisionEaseApp() {
                     </button>
                     <button
                       onClick={() => handleTaskComplete(true)}
-                      className="flex-1 bg-white hover:bg-gray-100 py-3 rounded-xl font-bold text-blue-600 transition"
+                      className="flex-1 bg-white hover:bg-gray-100 py-3 rounded-xl font-bold text-violet-700 transition"
                     >
                       ✅ Start Task
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="bg-gradient-to-br from-green-600 to-teal-600 rounded-2xl p-8 shadow-2xl text-white text-center border border-green-400/50">
+                <div className="bg-gradient-to-br from-violet-900 via-purple-900 to-violet-950 rounded-2xl p-8 shadow-2xl text-white text-center border border-violet-500/35">
                   <div className="text-6xl mb-4">🎉</div>
                   <h2 className="text-2xl font-bold mb-2">{currentTask.explanation}</h2>
                   <button
                     onClick={() => setCurrentTask(null)}
-                    className="mt-4 bg-white text-green-600 px-6 py-2 rounded-lg font-bold hover:bg-gray-100 transition"
+                    className="mt-4 bg-white text-violet-800 px-6 py-2 rounded-lg font-bold hover:bg-gray-100 transition"
                   >
                     Close
                   </button>
@@ -1493,7 +1493,7 @@ export default function DecisionEaseApp() {
               <div className="text-center py-20">
                 <button
                   onClick={generateTaskDecision}
-                  className="bg-gradient-to-r from-blue-500 via-cyan-500 to-teal-500 text-white text-2xl font-black py-6 px-16 rounded-2xl shadow-2xl hover:scale-105 transition-transform"
+                  className="bg-gradient-to-r from-violet-600 via-purple-700 to-violet-800 text-white text-2xl font-black py-6 px-16 rounded-2xl shadow-2xl hover:scale-105 transition-transform"
                 >
                   🎯 What Should I Do Next?
                 </button>
@@ -1505,10 +1505,10 @@ export default function DecisionEaseApp() {
               <h3 className="text-2xl font-bold text-white mb-4">Eisenhower Matrix</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.entries({
-                  Q1: { name: "Urgent & Important", description: "Do First", color: "from-red-500 to-orange-500", border: "border-red-400" },
-                  Q2: { name: "Not Urgent & Important", description: "Schedule", color: "from-blue-500 to-cyan-500", border: "border-blue-400" },
-                  Q3: { name: "Urgent & Not Important", description: "Delegate", color: "from-yellow-500 to-orange-500", border: "border-yellow-400" },
-                  Q4: { name: "Not Urgent & Not Important", description: "Eliminate", color: "from-gray-500 to-slate-500", border: "border-gray-400" }
+                  Q1: { name: "Urgent & Important", description: "Do First", color: "from-rose-900/90 to-violet-950", border: "border-rose-500/40" },
+                  Q2: { name: "Not Urgent & Important", description: "Schedule", color: "from-violet-700 to-purple-800", border: "border-violet-400/40" },
+                  Q3: { name: "Urgent & Not Important", description: "Delegate", color: "from-amber-900/80 to-violet-950", border: "border-amber-500/35" },
+                  Q4: { name: "Not Urgent & Not Important", description: "Eliminate", color: "from-zinc-800 to-zinc-950", border: "border-zinc-500/35" }
                 }).map(([key, info]) => {
                   const quadrantTasks = categorizeTasksByQuadrant()[key];
                   return (
@@ -1574,7 +1574,7 @@ export default function DecisionEaseApp() {
                 <h3 className="text-xl font-bold text-white">Your Tasks</h3>
                 <button
                   onClick={() => setShowNewTask(!showNewTask)}
-                  className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white px-4 py-2 rounded-lg font-semibold transition flex items-center gap-2"
+                  className="bg-gradient-to-r from-violet-600 to-purple-700 hover:from-violet-700 hover:to-purple-800 text-white px-4 py-2 rounded-lg font-semibold transition flex items-center gap-2"
                 >
                   <Plus size={18} />
                   Add Task
@@ -1595,31 +1595,31 @@ export default function DecisionEaseApp() {
                     />
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-cyan-300 text-sm mb-1 block">Urgency: {newTask.urgency}/5</label>
+                        <label className="text-purple-200/85 text-sm mb-1 block">Urgency: {newTask.urgency}/5</label>
                         <input
                           type="range"
                           min="1"
                           max="5"
                           value={newTask.urgency}
                           onChange={(e) => setNewTask({...newTask, urgency: parseInt(e.target.value)})}
-                          className="w-full accent-red-500"
+                          className="w-full accent-rose-400"
                         />
                       </div>
                       <div>
-                        <label className="text-cyan-300 text-sm mb-1 block">Importance: {newTask.importance}/5</label>
+                        <label className="text-purple-200/85 text-sm mb-1 block">Importance: {newTask.importance}/5</label>
                         <input
                           type="range"
                           min="1"
                           max="5"
                           value={newTask.importance}
                           onChange={(e) => setNewTask({...newTask, importance: parseInt(e.target.value)})}
-                          className="w-full accent-blue-500"
+                          className="w-full accent-violet-400"
                         />
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-cyan-300 text-sm mb-1 block">Duration (min): {newTask.estimatedDuration}</label>
+                        <label className="text-purple-200/85 text-sm mb-1 block">Duration (min): {newTask.estimatedDuration}</label>
                         <input
                           type="range"
                           min="10"
@@ -1631,7 +1631,7 @@ export default function DecisionEaseApp() {
                         />
                       </div>
                       <div>
-                        <label className="text-cyan-300 text-sm mb-1 block">Energy Required</label>
+                        <label className="text-purple-200/85 text-sm mb-1 block">Energy Required</label>
                         <select
                           value={newTask.energyRequired}
                           onChange={(e) => setNewTask({...newTask, energyRequired: e.target.value})}
@@ -1645,7 +1645,7 @@ export default function DecisionEaseApp() {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-cyan-300 text-sm mb-1 block">Category</label>
+                        <label className="text-purple-200/85 text-sm mb-1 block">Category</label>
                         <input
                           type="text"
                           placeholder="e.g., work, study, personal"
@@ -1655,7 +1655,7 @@ export default function DecisionEaseApp() {
                         />
                       </div>
                       <div>
-                        <label className="text-cyan-300 text-sm mb-1 block">Deadline (optional)</label>
+                        <label className="text-purple-200/85 text-sm mb-1 block">Deadline (optional)</label>
                         <input
                           type="date"
                           value={newTask.deadline}
@@ -1667,13 +1667,13 @@ export default function DecisionEaseApp() {
                     <div className="flex gap-2">
                       <button
                         onClick={addTask}
-                        className="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-semibold transition"
+                        className="flex-1 bg-gradient-to-r from-violet-700 to-purple-800 hover:from-violet-600 hover:to-purple-700 text-white py-2 rounded-lg font-semibold transition"
                       >
                         ✓ Add Task
                       </button>
                       <button
                         onClick={() => setShowNewTask(false)}
-                        className="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-semibold transition"
+                        className="flex-1 bg-zinc-600 hover:bg-zinc-500 text-white py-2 rounded-lg font-semibold transition"
                       >
                         Cancel
                       </button>
@@ -1685,7 +1685,7 @@ export default function DecisionEaseApp() {
               {/* Edit Task Modal */}
               {editingTask && (
                 <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                  <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-6 max-w-md w-full border border-white/20">
+                  <div className="bg-gradient-to-br from-violet-950 via-purple-950 to-zinc-950 rounded-2xl p-6 max-w-md w-full border border-violet-400/20">
                     <h4 className="text-white font-bold text-xl mb-4">Edit Task</h4>
                     <div className="space-y-3">
                       <input
@@ -1696,31 +1696,31 @@ export default function DecisionEaseApp() {
                       />
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-cyan-300 text-sm mb-1 block">Urgency: {editingTask.urgency}/5</label>
+                          <label className="text-purple-200/85 text-sm mb-1 block">Urgency: {editingTask.urgency}/5</label>
                           <input
                             type="range"
                             min="1"
                             max="5"
                             value={editingTask.urgency}
                             onChange={(e) => setEditingTask({...editingTask, urgency: parseInt(e.target.value)})}
-                            className="w-full accent-red-500"
+                            className="w-full accent-rose-400"
                           />
                         </div>
                         <div>
-                          <label className="text-cyan-300 text-sm mb-1 block">Importance: {editingTask.importance}/5</label>
+                          <label className="text-purple-200/85 text-sm mb-1 block">Importance: {editingTask.importance}/5</label>
                           <input
                             type="range"
                             min="1"
                             max="5"
                             value={editingTask.importance}
                             onChange={(e) => setEditingTask({...editingTask, importance: parseInt(e.target.value)})}
-                            className="w-full accent-blue-500"
+                            className="w-full accent-violet-400"
                           />
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-cyan-300 text-sm mb-1 block">Duration: {editingTask.estimatedDuration}m</label>
+                          <label className="text-purple-200/85 text-sm mb-1 block">Duration: {editingTask.estimatedDuration}m</label>
                           <input
                             type="range"
                             min="10"
@@ -1732,7 +1732,7 @@ export default function DecisionEaseApp() {
                           />
                         </div>
                         <div>
-                          <label className="text-cyan-300 text-sm mb-1 block">Energy</label>
+                          <label className="text-purple-200/85 text-sm mb-1 block">Energy</label>
                           <select
                             value={editingTask.energyRequired}
                             onChange={(e) => setEditingTask({...editingTask, energyRequired: e.target.value})}
@@ -1760,13 +1760,13 @@ export default function DecisionEaseApp() {
                       <div className="flex gap-2 mt-4">
                         <button
                           onClick={saveTaskEdit}
-                          className="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-semibold transition"
+                          className="flex-1 bg-gradient-to-r from-violet-700 to-purple-800 hover:from-violet-600 hover:to-purple-700 text-white py-2 rounded-lg font-semibold transition"
                         >
                           Save Changes
                         </button>
                         <button
                           onClick={() => setEditingTask(null)}
-                          className="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-semibold transition"
+                          className="flex-1 bg-zinc-600 hover:bg-zinc-500 text-white py-2 rounded-lg font-semibold transition"
                         >
                           Cancel
                         </button>
@@ -1781,10 +1781,10 @@ export default function DecisionEaseApp() {
                 {tasks.filter(t => !t.completed).map(task => {
                   const quadrant = taskEngine.getQuadrant(task);
                   const quadrantColors = {
-                    Q1: "border-red-400 bg-red-500/10",
-                    Q2: "border-blue-400 bg-blue-500/10",
-                    Q3: "border-yellow-400 bg-yellow-500/10",
-                    Q4: "border-gray-400 bg-gray-500/10"
+                    Q1: "border-rose-500/40 bg-rose-950/30",
+                    Q2: "border-violet-400/45 bg-violet-950/35",
+                    Q3: "border-amber-500/35 bg-amber-950/25",
+                    Q4: "border-zinc-500/35 bg-zinc-900/40"
                   };
                   return (
                     <div key={task.id} className={`p-3 rounded-lg border-2 ${quadrantColors[quadrant]} flex items-center justify-between`}>
@@ -1794,7 +1794,7 @@ export default function DecisionEaseApp() {
                           {task.category} • {task.estimatedDuration} min • U:{task.urgency} I:{task.importance} • {quadrant}
                         </div>
                         {task.deadline && (
-                          <div className="text-xs text-cyan-300 mt-1">
+                          <div className="text-xs text-purple-200/85 mt-1">
                             📅 {new Date(task.deadline).toLocaleDateString()}
                           </div>
                         )}
@@ -1802,21 +1802,21 @@ export default function DecisionEaseApp() {
                       <div className="flex gap-2">
                         <button
                           onClick={() => startEditingTask(task)}
-                          className="text-cyan-400 hover:text-cyan-300 p-2"
+                          className="text-violet-300 hover:text-purple-200/85 p-2"
                           title="Edit"
                         >
                           <Edit2 size={18} />
                         </button>
                         <button
                           onClick={() => setTasks(tasks.map(t => t.id === task.id ? {...t, completed: true} : t))}
-                          className="text-green-400 hover:text-green-300 p-2"
+                          className="text-violet-300 hover:text-violet-200 p-2"
                           title="Complete"
                         >
                           ✓
                         </button>
                         <button
                           onClick={() => deleteTask(task.id)}
-                          className="text-red-400 hover:text-red-300 p-2"
+                          className="text-rose-300 hover:text-rose-200 p-2"
                           title="Delete"
                         >
                           <Trash2 size={18} />
@@ -1826,7 +1826,7 @@ export default function DecisionEaseApp() {
                   );
                 })}
                 {tasks.filter(t => !t.completed).length === 0 && (
-                  <div className="text-center py-8 text-gray-400">
+                  <div className="text-center py-8 text-zinc-400">
                     No pending tasks. Click "Add Task" to create one!
                   </div>
                 )}
@@ -1840,7 +1840,7 @@ export default function DecisionEaseApp() {
             <h3 className="text-2xl font-bold text-white">Productivity Preferences</h3>
             
             <div>
-              <label className="text-cyan-300 font-semibold mb-2 block">Peak Energy Hours</label>
+              <label className="text-purple-200/85 font-semibold mb-2 block">Peak Energy Hours</label>
               <div className="text-sm text-gray-300 mb-2">Select hours when you're most productive (best for high-energy tasks)</div>
               <div className="flex flex-wrap gap-2">
                 {Array.from({length: 17}, (_, i) => i + 6).map(hour => (
@@ -1854,7 +1854,7 @@ export default function DecisionEaseApp() {
                     }}
                     className={`px-3 py-2 rounded-lg font-semibold transition ${
                       taskPreferences.peakEnergyHours?.includes(hour)
-                        ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white'
+                        ? 'bg-gradient-to-r from-violet-600 to-purple-700 text-white'
                         : 'bg-white/10 text-gray-300 hover:bg-white/20'
                     }`}
                   >
@@ -1865,7 +1865,7 @@ export default function DecisionEaseApp() {
             </div>
 
             <div>
-              <label className="text-cyan-300 font-semibold mb-2 block">Low Energy Hours</label>
+              <label className="text-purple-200/85 font-semibold mb-2 block">Low Energy Hours</label>
               <div className="text-sm text-gray-300 mb-2">Select hours when your energy is lowest (best for simple tasks)</div>
               <div className="flex flex-wrap gap-2">
                 {Array.from({length: 17}, (_, i) => i + 6).map(hour => (
@@ -1879,7 +1879,7 @@ export default function DecisionEaseApp() {
                     }}
                     className={`px-3 py-2 rounded-lg font-semibold transition ${
                       taskPreferences.lowEnergyHours?.includes(hour)
-                        ? 'bg-gradient-to-r from-red-500 to-orange-500 text-white'
+                        ? 'bg-gradient-to-r from-violet-900 to-purple-950 text-white'
                         : 'bg-white/10 text-gray-300 hover:bg-white/20'
                     }`}
                   >
@@ -1891,7 +1891,7 @@ export default function DecisionEaseApp() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-cyan-300 font-semibold mb-2 block">
+                <label className="text-purple-200/85 font-semibold mb-2 block">
                   Preferred Work Block: {taskPreferences.preferredWorkBlocks} minutes
                 </label>
                 <input
@@ -1903,11 +1903,11 @@ export default function DecisionEaseApp() {
                   onChange={(e) => setTaskPreferences({...taskPreferences, preferredWorkBlocks: parseInt(e.target.value)})}
                   className="w-full accent-purple-500"
                 />
-                <div className="text-xs text-gray-400 mt-1">How long you like to work before taking a break</div>
+                <div className="text-xs text-zinc-400 mt-1">How long you like to work before taking a break</div>
               </div>
 
               <div>
-                <label className="text-cyan-300 font-semibold mb-2 block">
+                <label className="text-purple-200/85 font-semibold mb-2 block">
                   Break Duration: {taskPreferences.breakDuration} minutes
                 </label>
                 <input
@@ -1917,29 +1917,29 @@ export default function DecisionEaseApp() {
                   step="5"
                   value={taskPreferences.breakDuration}
                   onChange={(e) => setTaskPreferences({...taskPreferences, breakDuration: parseInt(e.target.value)})}
-                  className="w-full accent-cyan-500"
+                  className="w-full accent-violet-500"
                 />
-                <div className="text-xs text-gray-400 mt-1">How long your breaks should be</div>
+                <div className="text-xs text-zinc-400 mt-1">How long your breaks should be</div>
               </div>
             </div>
 
             <div className="pt-4 border-t border-white/20">
               <h4 className="text-lg font-bold text-white mb-3">Understanding the Eisenhower Matrix</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="bg-gradient-to-r from-red-500/20 to-orange-500/20 border border-red-400/50 rounded-lg p-3">
-                  <div className="font-bold text-red-300 mb-1">Q1: Urgent & Important</div>
+                <div className="bg-gradient-to-r from-rose-900/40 to-violet-950/50 border border-rose-500/30 rounded-lg p-3">
+                  <div className="font-bold text-rose-200/90 mb-1">Q1: Urgent & Important</div>
                   <div className="text-sm text-gray-300">Crisis mode - Do these immediately</div>
                 </div>
-                <div className="bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border border-blue-400/50 rounded-lg p-3">
-                  <div className="font-bold text-blue-300 mb-1">Q2: Not Urgent & Important</div>
+                <div className="bg-gradient-to-r from-violet-600/25 to-purple-800/25 border border-violet-400/40 rounded-lg p-3">
+                  <div className="font-bold text-violet-200/90 mb-1">Q2: Not Urgent & Important</div>
                   <div className="text-sm text-gray-300">Long-term success - Schedule these</div>
                 </div>
-                <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-400/50 rounded-lg p-3">
-                  <div className="font-bold text-yellow-300 mb-1">Q3: Urgent & Not Important</div>
+                <div className="bg-gradient-to-r from-amber-900/35 to-violet-950/40 border border-amber-500/30 rounded-lg p-3">
+                  <div className="font-bold text-amber-200/85 mb-1">Q3: Urgent & Not Important</div>
                   <div className="text-sm text-gray-300">Distractions - Delegate if possible</div>
                 </div>
-                <div className="bg-gradient-to-r from-gray-500/20 to-slate-500/20 border border-gray-400/50 rounded-lg p-3">
-                  <div className="font-bold text-gray-300 mb-1">Q4: Not Urgent & Not Important</div>
+                <div className="bg-gradient-to-r from-zinc-800/45 to-violet-950/40 border border-zinc-500/35 rounded-lg p-3">
+                  <div className="font-bold text-zinc-300 mb-1">Q4: Not Urgent & Not Important</div>
                   <div className="text-sm text-gray-300">Time wasters - Eliminate these</div>
                 </div>
               </div>
@@ -1951,12 +1951,12 @@ export default function DecisionEaseApp() {
           <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-6 border border-white/20">
             <h3 className="text-2xl font-bold text-white mb-4">Task History</h3>
             {taskHistory.length === 0 ? (
-              <p className="text-gray-400 text-center py-8">No completed tasks yet</p>
+              <p className="text-zinc-400 text-center py-8">No completed tasks yet</p>
             ) : (
               <div className="space-y-3">
                 {taskHistory.slice(0, 10).map((item, idx) => (
                   <div key={idx} className={`p-4 rounded-xl border-2 ${
-                    item.userAccepted ? 'bg-green-500/20 border-green-400' : 'bg-red-500/20 border-red-400'
+                    item.userAccepted ? 'bg-violet-500/15 border-violet-400/35' : 'bg-rose-900/30 border-rose-400/30'
                   }`}>
                     <div className="flex justify-between items-start">
                       <div>
