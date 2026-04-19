@@ -1,94 +1,90 @@
-Decision Ease App
+# Decision Ease App
 
 > "Your brain has better things to do."
 
-Decision Ease is a productivity app designed to reduce decision fatigue by helping users quickly decide what to eat, what to wear, and what to work on based on their current energy level.
+Decision Ease is a productivity app designed to reduce decision fatigue by helping users quickly decide what to eat, what to wear, and what to work on.
 
-Problem
+## Problem
 
-People make thousands of decisions every day.
-Small decisions like:
+People make thousands of decisions every day. Small decisions like:
 
-What should I eat?
-What should I wear?
-What should I do next?
+- What should I eat?
+- What should I wear?
+- What should I do next?
 
-These decisions waste mental energy and reduce productivity.
+These repeated choices drain mental energy and reduce productivity.
 
-Decision Ease solves this by acting as a personal decision assistant.
+## Solution
 
-Solution
+Decision Ease acts like a personal decision assistant by giving context-aware suggestions across meals, wardrobe, and tasks.
 
-Decision Ease uses an Energy Level System (1–10) to suggest decisions that match the user's mental capacity.
+## Features
 
-| Energy Level | Suggestions                                   |
-| ------------ | --------------------------------------------- |
-| High (8–10)  | Creative work, new recipes, bold outfits      |
-| Medium (4–7) | Routine tasks, simple meals, normal outfits   |
-| Low (1–3)    | Easy tasks, takeout food, comfortable clothes |
+- Meal Decision Mode with context-based suggestions and history
+- Wardrobe Decision Mode with preferences and closet editing
+- Task Decision Mode with Eisenhower matrix support
+- Preferences and feedback tracking for each module
+- Muted purple UI theme with subtle gradients
 
-Features
+## Project Structure
 
-Energy Intelligence Engine
-Meal Decision Mode
-Wardrobe Decision Mode
-Work Decision Mode
-Smart Suggestions
-History Tracking
-Custom Preferences
-
-Project Structure
-
+```text
 decision-ease-app
 │
 ├── public/
+│   ├── favicon.ico
+│   ├── logo192.png
+│   ├── logo512.png
+│   └── manifest.json
 ├── src/
-├── .gitignore
+│   ├── App.js
+│   ├── index.css
+│   └── logo.svg
+├── tailwind.config.js
 ├── package.json
 └── README.md
+```
 
-Tech Stack
+## Tech Stack
 
-React
-JavaScript
-CSS
-Node.js
-Git & GitHub
+- React
+- JavaScript
+- Tailwind CSS
+- Node.js / npm
+- Git & GitHub
 
-Getting Started
+## Getting Started
 
-Clone the repository:
+### 1) Clone the repository
 
+```bash
 git clone https://github.com/mariyam0604/decision-ease-app.git
+cd decision-ease-app
+```
 
-Install dependencies:
+### 2) Install dependencies
 
+```bash
 npm install
+```
 
-Run the app:
+### 3) Run the app
 
+```bash
 npm start
+```
 
-Roadmap
+Open `http://localhost:3000` in your browser.
 
-Version 1
+## Branding / Icons
 
-Basic decision engine
-Energy level input
-Simple UI
+The app icon assets are in:
 
-Version 2
+- `public/favicon.ico`
+- `public/logo192.png`
+- `public/logo512.png`
+- `src/logo.svg`
 
-Weather API
-Recipe API
-Calendar integration
-
-Version 3
-
-AI suggestions
-Smart learning
-Mobile version
-
-Author
+## Author
 
 Mariyam Tanveer
