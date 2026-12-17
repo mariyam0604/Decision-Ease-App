@@ -3,13 +3,14 @@ from datetime import timedelta
 
 
 def _database_url() -> str:
-    url = os.environ.get("DATABASE_URL", "").strip()
+    url = os.environ.get("DATABASE_URL", "").strip().strip("'\"")
     if not url:
         # Local development: a SQLite file inside the "instance" folder.
         return "sqlite:///decision_ease.db"
-    # Some providers hand out "postgres://", SQLAlchemy needs "postgresql://".
-    if url.startswith("postgres://"):
-        url = url.replace("postgres://", "postgresql://", 1)
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            url = "postgresql+psycopg2://" + url[len(prefix):]
+            break
     return url
 
 
