@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Slow down a little · Decision Ease{% endblock %}
+{% block content %}
+<section class="auth-shell page-shell">
+  <div class="auth-card">
+    <h1>Slow down a little</h1>
+    <p class="auth-lead">There were too many attempts. Wait a minute, then try again.</p>
+    <a class="button button-primary" href="{{ url_for('main.home') }}">Go home</a>
+  </div>
+</section>
+{% endblock %}

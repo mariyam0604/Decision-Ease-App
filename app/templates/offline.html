@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}You're offline · Decision Ease{% endblock %}
+{% block content %}
+<section class="auth-shell page-shell">
+  <div class="auth-card">
+    <h1>You're offline</h1>
+    <p class="auth-lead">Decision Ease needs a connection to make suggestions. Check your internet and try again.</p>
+    <a class="button button-primary" href="{{ url_for('main.home') }}">Try again</a>
+  </div>
+</section>
+{% endblock %}

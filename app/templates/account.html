@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "auth/_field.html" import field %}
+{% block title %}Your account · Decision Ease{% endblock %}
+{% block content %}
+<section class="auth-shell page-shell">
+  <div class="auth-card auth-card-wide">
+    <h1>Your account</h1>
+    <dl class="account-details">
+      <dt>Name</dt><dd>{{ current_user.display_name }}</dd>
+      <dt>Email</dt><dd>{{ current_user.email }}</dd>
+      <dt>Joined</dt><dd>{{ current_user.created_at.strftime('%d %B %Y') }}</dd>
+    </dl>
+
+    <h2>Your data</h2>
+    <p>You can download everything we store about you at any time.</p>
+    <a class="button button-outline" href="{{ url_for('main.export_data') }}">Download my data</a>
+
+    <h2 class="danger-title">Delete your account</h2>
+    <p>This permanently removes your account and everything saved in it. It can't be undone.</p>
+    <form method="post" action="{{ url_for('main.delete_account') }}" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.password, autocomplete="current-password") }}
+      <button type="submit" class="button button-danger">Delete my account</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

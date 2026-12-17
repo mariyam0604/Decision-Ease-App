@@ -1,0 +1,63 @@
+from datetime import datetime, timezone
+
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
+from flask_login import UserMixin
+
+from .extensions import db, login_manager
+
+_hasher = PasswordHasher()
+# Used to keep login timing similar whether or not the email exists.
+_DUMMY_HASH = _hasher.hash("not-a-real-password")
+
+
+def utcnow():
+    return datetime.now(timezone.utc)
+
+
+class User(UserMixin, db.Model):
+    __tablename__ = "users"
+
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(254), unique=True, nullable=False, index=True)
+    display_name = db.Column(db.String(60), nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+
+    # ---- passwords: hashed with Argon2, never stored or logged in plain text ----
+    def set_password(self, password: str) -> None:
+        self.password_hash = _hasher.hash(password)
+
+    def check_password(self, password: str) -> bool:
+        try:
+            ok = _hasher.verify(self.password_hash, password)
+        except (VerificationError, InvalidHashError):
+            return False
+        if ok and _hasher.check_needs_rehash(self.password_hash):
+            self.set_password(password)
+            db.session.commit()
+        return ok
+
+    @staticmethod
+    def fake_check(password: str) -> None:
+        """Spend the same time as a real check when the email is unknown."""
+        try:
+            _hasher.verify(_DUMMY_HASH, password)
+        except (VerificationError, InvalidHashError):
+            pass
+
+    def export_data(self) -> dict:
+        """Everything we store about this user (used by 'Download my data')."""
+        return {
+            "email": self.email,
+            "display_name": self.display_name,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+@login_manager.user_loader
+def load_user(user_id: str):
+    try:
+        return db.session.get(User, int(user_id))
+    except (TypeError, ValueError):
+        return None

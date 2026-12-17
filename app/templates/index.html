@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Decision Ease — Less overthinking, more living{% endblock %}
+{% block content %}
+<section class="hero page-shell">
+  <div class="hero-copy">
+    <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR EVERYDAY SIDEKICK</span>
+    <h1>Make space for<br><span class="headline-accent">what matters.</span></h1>
+    <p class="hero-description">Too many choices? Let's make the little decisions feel lighter, so you can spend more energy living your day.</p>
+    <a class="button button-primary" href="#choose">Find a little ease <span aria-hidden="true">→</span></a>
+    <div class="reassurance"><span class="reassurance-icon">✳</span> No pressure. Just one decision at a time.</div>
+  </div>
+  <div class="hero-art" aria-label="Three colorful cards representing everyday decisions">
+    <div class="art-note">A fresh start<br>looks good on you.</div>
+    <div class="art-card art-card-yellow"><span class="art-emoji">☀</span><span>Make today<br>your kind of day.</span></div>
+    <div class="art-card art-card-pink"><span class="art-emoji">♡</span><span>Small choices.<br>More headspace.</span></div>
+    <div class="art-card art-card-teal"><span class="art-emoji">✳</span><span>You've got<br>this.</span></div>
+    <span class="art-spark spark-one">✳</span><span class="art-spark spark-two">✦</span>
+  </div>
+</section>
+
+<section class="modules-section page-shell" id="choose">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">PICK UP WHERE YOU ARE</span>
+      <h2>What can we make easier?</h2>
+    </div>
+    <p>Choose what’s on your mind.<br>We’ll take it from there.</p>
+  </div>
+
+  <div class="module-grid">
+    <a class="module-card meals-card" href="{{ url_for('main.module', module='meals') }}">
+      <div class="module-top"><span class="module-icon">🍋</span><span class="card-arrow">↗</span></div>
+      <div class="module-content">
+        <span class="module-kicker">WHEN HUNGER HITS</span>
+        <h3>What's<br>for food?</h3>
+        <p>Find a meal that fits your mood, time and taste.</p>
+        <span class="module-link">Let's decide <span>→</span></span>
+      </div>
+      <span class="decor decor-meal">✳</span>
+    </a>
+
+    <a class="module-card wardrobe-card" href="{{ url_for('main.module', module='wardrobe') }}">
+      <div class="module-top"><span class="module-icon">🌷</span><span class="card-arrow">↗</span></div>
+      <div class="module-content">
+        <span class="module-kicker">GETTING READY</span>
+        <h3>What<br>should I wear?</h3>
+        <p>Make getting dressed feel like the easy part.</p>
+        <span class="module-link">Find my outfit <span>→</span></span>
+      </div>
+      <span class="decor decor-wardrobe">✿</span>
+    </a>
+
+    <a class="module-card tasks-card" href="{{ url_for('main.module', module='tasks') }}">
+      <div class="module-top"><span class="module-icon">✍</span><span class="card-arrow">↗</span></div>
+      <div class="module-content">
+        <span class="module-kicker">A LOT ON YOUR PLATE</span>
+        <h3>What should<br>I do next?</h3>
+        <p>Sort the noise, find your next step and move forward.</p>
+        <span class="module-link">Clear my head <span>→</span></span>
+      </div>
+      <span class="decor decor-tasks">✓</span>
+    </a>
+  </div>
+</section>
+
+<section class="gentle-reminder page-shell" id="how-it-works">
+  <span class="reminder-star">✳</span>
+  <div>
+    <span class="eyebrow">A GENTLE REMINDER</span>
+    <h2>You don't have to figure it all out at once.</h2>
+    <p>One small decision is still progress. Let's make the next one together.</p>
+  </div>
+</section>
+{% endblock %}

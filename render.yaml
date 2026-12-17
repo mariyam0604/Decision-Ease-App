@@ -1,0 +1,21 @@
+# Render "Blueprint": tells Render how to run the app.
+# The database lives on Neon (free, doesn't expire), so only the web service is defined here.
+services:
+  - type: web
+    name: decision-ease
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Creates/updates the database tables, then starts the server.
+    startCommand: flask db upgrade && gunicorn wsgi:app --workers 2 --timeout 60
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: FLASK_APP
+        value: wsgi.py
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true     # Render creates a strong random key for you
+      - key: DATABASE_URL
+        sync: false             # you paste the Neon connection string in the dashboard

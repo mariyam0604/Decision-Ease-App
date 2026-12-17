@@ -1,0 +1,8 @@
+{% macro field(f, autocomplete=None, hint=None) %}
+<div class="field">
+  {{ f.label }}
+  {{ f(autocomplete=autocomplete, **kwargs) }}
+  {% if hint %}<span class="field-hint">{{ hint }}</span>{% endif %}
+  {% for error in f.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+</div>
+{% endmacro %}

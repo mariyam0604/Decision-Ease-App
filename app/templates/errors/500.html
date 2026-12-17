@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong on our side · Decision Ease{% endblock %}
+{% block content %}
+<section class="auth-shell page-shell">
+  <div class="auth-card">
+    <h1>Something went wrong on our side</h1>
+    <p class="auth-lead">It's not you. Please try again in a moment.</p>
+    <a class="button button-primary" href="{{ url_for('main.home') }}">Go home</a>
+  </div>
+</section>
+{% endblock %}

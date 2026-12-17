@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}We can't find that page · Decision Ease{% endblock %}
+{% block content %}
+<section class="auth-shell page-shell">
+  <div class="auth-card">
+    <h1>We can't find that page</h1>
+    <p class="auth-lead">The link may be old, or the page may have moved.</p>
+    <a class="button button-primary" href="{{ url_for('main.home') }}">Go home</a>
+  </div>
+</section>
+{% endblock %}
