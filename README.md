@@ -3,8 +3,8 @@
 Less overthinking, more living. A Flask web app (installable on phones as a PWA) that helps
 with everyday decisions: **Meals**, **Tasks** and **Wardrobe**.
 
-**Status:** Step 1 (foundation) is done: secure login, database, installable app, deployment setup.
-Meals is next, then Tasks, then Wardrobe.
+**Status:** Foundation done (secure login, database, installable app, deployment). Meals engine and the first
+50 recipes are done; the Meals screens are next, then Tasks, then Wardrobe.
 
 ## What is inside
 
@@ -51,6 +51,29 @@ Run the tests any time with `python -m pytest`.
 Notes about free hosting: the app goes to sleep when nobody uses it, so the first visit after a quiet
 period can take about a minute. Free-tier limits change, so check each provider's pricing page.
 
+## Meals: how it works
+
+- **Ingredients carry the safety flags** (allergens, halal / not halal / check the label, vegetarian). A recipe's
+  safety is always worked out from what is really in it, never typed by hand.
+- Every recipe ingredient is **core**, **flexible** or **optional**. When something conflicts with a person's
+  profile, the engine swaps it for a substitute written for *that* recipe (and checked against the profile too),
+  leaves an optional item out, or hides the recipe when nothing works. More than two real swaps also hides it.
+- "Check the label" items (cheese rennet, some soy sauces...) never hide a recipe. They show a note instead.
+- Meat is assumed to be bought halal-certified.
+
+Useful commands (after `flask db upgrade`):
+
+```powershell
+flask meals validate                      # check the recipe data for mistakes
+flask meals seed                          # load recipes into the database (safe to repeat)
+flask meals show pad-kra-pao --halal      # see one recipe as a halal user would
+flask meals suggest --halal --meal dinner --minutes 30 --mood tired
+flask meals suggest --have eggs --have tomato --have onion      # cook with what I have
+```
+
+Recipes live in `app/meals/data/`. After adding or editing one, run `flask meals validate`. It checks units,
+ingredients, timings, unused ingredients, food-safety wording and more before anything reaches the database.
+
 ## Security notes
 
 - Passwords are hashed with Argon2. They are never stored or logged in plain text.
@@ -68,6 +91,7 @@ app/
   __init__.py        app factory, security headers
   config.py          dev / production / test settings
   models.py          User model
+  meals/             recipes, ingredients, filtering engine, seed data, CLI tools
   auth/              sign up, log in, log out
   main/              home, module pages, account, PWA routes
   templates/         HTML pages
@@ -80,6 +104,6 @@ wsgi.py              entry point used by the server
 
 ## Next steps
 
-1. **Meals**: recipes data, halal + allergy filters (checked in code, not by AI), time/mood/ingredients, AI suggestions.
+1. **Meals screens**: the four-question form, "Just pick for me", recipe pages, dietary profile, favourites; then more recipes.
 2. **Tasks**: Eisenhower matrix, reminders, calendar export.
 3. **Wardrobe**: items, photo upload, outfit generator.

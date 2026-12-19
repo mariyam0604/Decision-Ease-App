@@ -6,8 +6,8 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    # Creates/updates the database tables, then starts the server.
-    startCommand: flask db upgrade && gunicorn wsgi:app --workers 2 --timeout 60
+    # Creates/updates the database tables, loads the recipes, then starts the server.
+    startCommand: flask db upgrade && flask meals seed && gunicorn wsgi:app --workers 2 --timeout 60
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.3

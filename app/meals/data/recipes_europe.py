@@ -1,0 +1,182 @@
+from .dsl import I, R, S
+
+GF_PASTA_NOTE = "Cook it as the packet says and taste a minute early. Gluten-free pasta turns soft quickly."
+
+RECIPES = [
+# ------------------------------------------------------------------- Italian
+R("spaghetti-aglio-olio", "Spaghetti aglio e olio", "italian", ["dinner", "lunch"],
+  desc="Garlic, olive oil and chili tossed through spaghetti. Fifteen minutes, almost no ingredients.",
+  serves=2, prep=5, cook=15, effort=1, spice=1, budget=1, moods=["lazy", "tired", "stressed", "low"],
+  ing=[
+    I("spaghetti", 200, "g", role="flex", subs=[("gf-pasta", 200, "g", GF_PASTA_NOTE)]),
+    I("salt", 1.5, "tbsp", note="For the pasta water."),
+    I("olive-oil", 4, "tbsp"),
+    I("garlic", 4, "clove", prep="thinly sliced"),
+    I("chili-flakes", 0.5, "tsp", role="opt"),
+    I("fresh-parsley", 2, "tbsp", role="opt", prep="chopped"),
+  ],
+  steps=[
+    S("Boil plenty of salted water. Cook the [[spaghetti]] for about 1 minute less than the packet says.", 9),
+    S("While it cooks, warm the [[olive-oil]] and [[garlic]] in a wide pan over low heat for 3 to 4 minutes until the garlic is pale golden. Do not let it brown or it turns bitter.", 4),
+    S("Stir in the [[chili-flakes]].", only_if="chili-flakes"),
+    S("Scoop out a mug of pasta water, then drain the pasta."),
+    S("Add the pasta and 60 ml of pasta water to the pan and toss for 1 minute until glossy."),
+    S("Top with the [[fresh-parsley]] and serve at once.", only_if="fresh-parsley"),
+  ]),
+
+R("spaghetti-carbonara", "Spaghetti carbonara", "italian", ["dinner"],
+  desc="Creamy egg and cheese sauce with crisp cured meat. No cream needed.",
+  serves=2, prep=5, cook=15, effort=2, spice=0, budget=2, moods=["happy", "celebrating", "low", "stressed"],
+  ing=[
+    I("eggs", 3, "pcs"),
+    I("parmesan", 40, "g", prep="finely grated"),
+    I("black-pepper", 1, "tsp"),
+    I("spaghetti", 200, "g", role="flex", subs=[("gf-pasta", 200, "g", GF_PASTA_NOTE)]),
+    I("salt", 1, "tbsp", note="For the pasta water."),
+    I("pancetta", 100, "g", role="flex", prep="diced", subs=[
+        ("beef-bacon", 100, "g", "The closest match in flavour. Cook until crisp."),
+        ("turkey-bacon", 100, "g", "Leaner, so add a teaspoon of oil to the pan.")]),
+  ],
+  steps=[
+    S("Whisk the [[eggs]], [[parmesan]] and black pepper together in a bowl."),
+    S("Boil salted water and cook the [[spaghetti]] until al dente. Scoop out a mug of pasta water before draining.", 10),
+    S("While the pasta cooks, fry the [[pancetta]] in a dry pan over medium heat for 5 to 6 minutes until crisp. Switch off the heat.", 6),
+    S("Add the drained pasta to the pan. Wait 30 seconds so the pan is not scorching, then pour in the egg mixture with a splash of pasta water, tossing quickly until creamy. Serve at once."),
+  ],
+  tips="The hot pasta only gently cooks the eggs. If you are pregnant, elderly or have a weak immune system, stir the sauce over very low heat until it thickens, and use fresh eggs."),
+
+R("penne-arrabbiata", "Penne all'arrabbiata", "italian", ["dinner", "lunch"],
+  desc="Penne in a fiery tomato and garlic sauce.",
+  serves=3, prep=5, cook=20, effort=1, spice=3, budget=1, moods=["energetic", "stressed", "lazy", "happy"],
+  ing=[
+    I("penne", 250, "g", role="flex", subs=[("gf-pasta", 250, "g", GF_PASTA_NOTE)]),
+    I("salt", 1, "tbsp", note="For the pasta water, plus a pinch for the sauce."),
+    I("olive-oil", 3, "tbsp"),
+    I("garlic", 3, "clove", prep="sliced"),
+    I("chili-flakes", 1, "tsp"),
+    I("tomato-canned", 1, "can"),
+    I("sugar", 1, "pinch"),
+    I("fresh-parsley", 2, "tbsp", role="opt", prep="chopped"),
+    I("parmesan", 20, "g", role="opt", prep="grated"),
+  ],
+  steps=[
+    S("Boil salted water and cook the [[penne]] until al dente. Save a little pasta water, then drain.", 11),
+    S("Meanwhile, warm the [[olive-oil]] in a wide pan. Add the [[garlic]] and [[chili-flakes]] and stir for 1 minute."),
+    S("Add the [[tomato-canned]], a pinch of salt and the sugar. Simmer for 12 minutes until thick.", 12),
+    S("Toss the pasta through the sauce, loosening it with a splash of pasta water."),
+    S("Top with the [[fresh-parsley]].", only_if="fresh-parsley"),
+    S("Finish with the [[parmesan]].", only_if="parmesan"),
+  ]),
+
+R("mushroom-risotto", "Mushroom risotto", "italian", ["dinner"],
+  desc="Creamy, patient rice with browned mushrooms. Worth the stirring.",
+  serves=3, prep=10, cook=40, effort=3, spice=0, budget=2, moods=["celebrating", "happy", "stressed", "low"],
+  ing=[
+    I("vegetable-stock-cube", 2, "pcs"),
+    I("water", 1, "l", note="Boiling, for the stock."),
+    I("olive-oil", 2, "tbsp"),
+    I("mushrooms", 300, "g", prep="sliced"),
+    I("onion", 1, "pcs", prep="finely chopped"),
+    I("garlic", 2, "clove", prep="finely chopped"),
+    I("arborio-rice", 250, "g"),
+    I("white-wine", 100, "ml", role="flex", subs=[
+        ("lemon-juice", 1, "tbsp", "Add an extra splash of stock too. It gives the same sharpness without alcohol.")]),
+    I("salt", 0.5, "tsp"), I("black-pepper", 0.25, "tsp"),
+    I("butter", 30, "g", role="flex", subs=[("olive-oil", 1, "tbsp", "Slightly less silky, but still creamy.")]),
+    I("parmesan", 40, "g", role="opt", prep="finely grated", note="Leave it out for a dairy-free risotto and add a little extra salt and lemon."),
+  ],
+  steps=[
+    S("Dissolve the [[vegetable-stock-cube]] in the boiling water in a pot and keep it hot over low heat."),
+    S("Heat the [[olive-oil]] in a wide, heavy pan. Fry the [[mushrooms]] over high heat for 6 minutes until browned, then set them aside.", 6),
+    S("Lower the heat and cook the [[onion]] in the same pan for 5 minutes until soft, adding the [[garlic]] for the last minute.", 5),
+    S("Add the [[arborio-rice]] and stir for 2 minutes until the edges turn glassy."),
+    S("Pour in the [[white-wine]] and stir until it has been absorbed."),
+    S("Add the hot stock one ladle at a time, stirring often and waiting until each is nearly absorbed before adding the next. After about 18 minutes the rice should be tender with a slight bite.", 18),
+    S("Return the mushrooms and season with the salt and pepper."),
+    S("Off the heat, stir in the [[butter]]."),
+    S("Stir in the [[parmesan]]."  , only_if="parmesan"),
+    S("Cover and rest for 2 minutes, then serve. It should flow slowly across the plate."),
+  ]),
+
+# ------------------------------------------------------------- Mediterranean
+R("greek-salad", "Greek salad", "mediterranean", ["lunch", "snack"],
+  desc="Chunky tomato, cucumber and olives with oregano. No cooking at all.",
+  serves=3, prep=10, cook=0, effort=1, spice=0, budget=1, moods=["energetic", "happy", "lazy"],
+  ing=[
+    I("tomato", 4, "pcs", prep="cut into wedges"),
+    I("cucumber", 1, "pcs", prep="cut into chunks"),
+    I("red-onion", 0.5, "pcs", prep="thinly sliced"),
+    I("olives-black", 80, "g", role="opt"),
+    I("olive-oil", 3, "tbsp"),
+    I("lemon-juice", 2, "tbsp"),
+    I("dried-oregano", 1, "tsp"), I("salt", 0.5, "tsp"),
+    I("feta", 100, "g", role="opt", note="Classic, but fine to leave off if you avoid dairy."),
+  ],
+  steps=[
+    S("Put the [[tomato]], [[cucumber]] and [[red-onion]] in a wide bowl."),
+    S("Add the [[olives-black]].", only_if="olives-black"),
+    S("Whisk the [[olive-oil]], [[lemon-juice]], oregano and salt, pour over the salad and toss gently."),
+    S("Lay the [[feta]] on top in one piece or in chunks.", only_if="feta"),
+  ]),
+
+R("lemon-chicken-potatoes", "Lemon chicken and potatoes", "mediterranean", ["dinner"],
+  desc="One-tray roast chicken and potatoes with lemon, garlic and oregano.",
+  serves=4, prep=15, cook=60, effort=1, spice=0, budget=2, moods=["happy", "lazy", "tired", "celebrating"],
+  ing=[
+    I("chicken-bone-in", 1, "kg", prep="thighs and drumsticks"),
+    I("potato", 800, "g", prep="cut into wedges"),
+    I("lemon", 2, "pcs", prep="juice and zest"),
+    I("garlic", 6, "clove", prep="lightly crushed"),
+    I("olive-oil", 4, "tbsp"),
+    I("dried-oregano", 2, "tsp"), I("salt", 1.5, "tsp"), I("black-pepper", 0.5, "tsp"),
+    I("water", 150, "ml"),
+    I("fresh-parsley", 2, "tbsp", role="opt", prep="chopped"),
+  ],
+  steps=[
+    S("Heat the oven to 200°C (400°F)."),
+    S("In a large roasting tray, toss the [[chicken-bone-in]], [[potato]], [[garlic]], the juice and zest of the [[lemon]], the [[olive-oil]], oregano, salt and pepper in a single layer. Pour in the water."),
+    S("Roast for 55 to 60 minutes, turning everything once halfway, until the potatoes are golden and the chicken is cooked through, with clear juices and no pink near the bone (75°C / 165°F inside).", 55),
+    S("Rest for 5 minutes."),
+    S("Scatter with the [[fresh-parsley]].", only_if="fresh-parsley"),
+  ]),
+
+# -------------------------------------------------------------------- French
+R("crepes", "Crêpes", "french", ["breakfast", "dessert"],
+  desc="Thin, tender pancakes. Fill them sweet with lemon and sugar.",
+  serves=4, prep=5, cook=20, wait=30, effort=2, spice=0, budget=1, moods=["happy", "celebrating", "lazy", "low"],
+  ing=[
+    I("flour", 125, "g", role="flex", subs=[("gf-flour", 125, "g", "Use a blend made for baking. The crêpes are more delicate, so flip them gently.")]),
+    I("sugar", 1, "tbsp"), I("salt", 1, "pinch"),
+    I("eggs", 2, "pcs"),
+    I("milk", 250, "ml", role="flex", subs=[
+        ("oat-milk", 250, "ml", "Works well. Choose a gluten-free oat milk if you avoid gluten."),
+        ("soy-milk", 250, "ml", "Works well."),
+        ("almond-milk", 250, "ml", "Works well, with a slightly nutty flavour.")]),
+    I("butter", 2, "tbsp", role="flex", prep="melted", subs=[("vegetable-oil", 2, "tbsp", "No real difference.")]),
+    I("vegetable-oil", 1, "tbsp", note="For the pan."),
+    I("lemon", 1, "pcs", role="opt", note="Squeeze over with a sprinkle of sugar."),
+  ],
+  steps=[
+    S("Whisk the [[flour]], sugar and salt in a bowl and make a well in the middle. Add the [[eggs]] and half the [[milk]] and whisk until smooth, then whisk in the rest of the milk and the melted [[butter]]."),
+    S("Rest the batter for 30 minutes."),
+    S("Heat a non-stick pan over medium heat with a thin film of oil. Pour in a small ladle of batter and swirl to coat the pan. Cook for about 1 minute until the edges lift and the underside is golden, then flip and cook for 30 seconds. Repeat, stacking the crêpes.", 15),
+    S("Serve with the juice of the [[lemon]] and a sprinkle of sugar.", only_if="lemon"),
+  ]),
+
+R("french-omelette", "French omelette", "french", ["breakfast", "lunch"],
+  desc="A soft, pale, barely-set omelette made in under five minutes.",
+  serves=1, prep=2, cook=4, effort=2, spice=0, budget=1, moods=["lazy", "tired", "energetic", "happy"],
+  ing=[
+    I("eggs", 3, "pcs"),
+    I("salt", 0.25, "tsp"), I("black-pepper", 1, "pinch"),
+    I("butter", 1, "tbsp", role="flex", subs=[("vegetable-oil", 1, "tbsp", "It will not be as rich, but it still cooks well.")]),
+    I("fresh-parsley", 1, "tbsp", role="opt", prep="finely chopped"),
+  ],
+  steps=[
+    S("Beat the [[eggs]] with the salt and pepper until no streaks of white remain."),
+    S("Melt the [[butter]] in a 20 cm non-stick pan over medium heat until it foams."),
+    S("Pour in the eggs and stir quickly with a fork or spatula for about 20 seconds, then let them set for 20 seconds more."),
+    S("Tilt the pan, fold the omelette over and slide it onto a plate seam-side down. It should be pale and soft inside. Cook it a little longer if you prefer it fully set.", 1),
+    S("Sprinkle with the [[fresh-parsley]].", only_if="fresh-parsley"),
+  ]),
+]
