@@ -1,4 +1,5 @@
 import re
+from dataclasses import replace
 from functools import wraps
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
@@ -86,6 +87,50 @@ def _seen_from_form(form) -> list:
     return [s for s in form.get("seen", "").split(",") if SLUG.match(s)][:60]
 
 
+def _relaxed_levels(filters: Filters) -> list:
+    """The exact request first, then progressively looser versions of it.
+    Order: drop the cuisine, widen the time, then drop the meal type.
+    Dietary needs are never loosened."""
+    levels = [filters]
+    current = filters
+    if current.cuisine:
+        current = replace(current, cuisine=None)
+        levels.append(current)
+    if current.max_minutes:
+        for wider in [t for t in TIME_CHOICES if t > current.max_minutes] + [None]:
+            current = replace(current, max_minutes=wider)
+            levels.append(current)
+    if current.meal_type:
+        current = replace(current, meal_type=None)
+        levels.append(current)
+    return levels
+
+
+def suggest_with_fallback(candidates, profile, filters: Filters, count: int = 3) -> list:
+    """Best exact matches first, then close matches, until we have `count` meals."""
+    chosen, taken = [], set()
+    for level in _relaxed_levels(filters):
+        remaining = [r for r in candidates if r.slug not in taken]
+        for s in suggest(remaining, profile, level, count=count - len(chosen)):
+            chosen.append(s)
+            taken.add(s.recipe.slug)
+        if len(chosen) >= count:
+            break
+    return chosen
+
+
+def _mismatches(recipe, filters: Filters) -> list:
+    """How a close match differs from what the person asked for."""
+    notes = []
+    if filters.cuisine and recipe.cuisine != filters.cuisine:
+        notes.append(f"Not {CUISINE_LABELS[filters.cuisine]}")
+    if filters.max_minutes and recipe.total_minutes > filters.max_minutes:
+        notes.append(f"Takes {duration(recipe.total_minutes)}")
+    if filters.meal_type and filters.meal_type not in (recipe.meal_types or []):
+        notes.append(f"Not usually a {filters.meal_type}")
+    return notes
+
+
 def _upper_first(text: str) -> str:
     return text[:1].upper() + text[1:]
 
@@ -127,8 +172,9 @@ def pick():
     seen = _seen_from_form(request.form)
     profile = load_profile(current_user)
 
-    candidates = [r for r in _recipe_query().all() if r.slug not in seen]
-    suggestions = suggest(candidates, profile, filters, count=3)
+    all_recipes = _recipe_query().all()
+    candidates = [r for r in all_recipes if r.slug not in seen]
+    suggestions = suggest_with_fallback(candidates, profile, filters, count=3)
     shown = seen + [s.recipe.slug for s in suggestions]
 
     cards = [{
@@ -136,10 +182,12 @@ def pick():
         "status": s.evaluation.status,
         "changes": _describe_changes(s.evaluation),
         "notices": s.evaluation.notices,
+        "close": _mismatches(s.recipe, filters),
     } for s in suggestions]
+    exact = sum(1 for c in cards if not c["close"])
     return render_template(
         "meals/result.html", active_page="meals", cards=cards, filters=filters, seen=",".join(shown[-60:]),
-        cuisine_labels=CUISINE_LABELS,
+        cuisine_labels=CUISINE_LABELS, exact=exact, library_empty=not all_recipes,
         mood_label=MOOD_LABELS.get(filters.mood), cuisine_label=CUISINE_LABELS.get(filters.cuisine),
         ran_out=bool(seen) and not cards,
     )

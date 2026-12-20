@@ -18,6 +18,14 @@
       </p>
     {% endif %}
 
+    {% if exact < cards | length %}
+      <p class="loosened-note">
+        {% if exact == 0 %}Nothing matched everything you picked, so these are the closest meals.
+        {% else %}{{ exact }} {{ 'meal matched' if exact == 1 else 'meals matched' }} everything you picked. I added close matches so you have a choice.{% endif %}
+        Your dietary needs are never loosened.
+      </p>
+    {% endif %}
+
     {{ card(cards[0], main=True) }}
 
     <form method="post" action="{{ url_for('meals.pick') }}" class="again-form">
@@ -39,8 +47,13 @@
     <p class="label-reminder">Always read ingredient labels, especially if you have a serious allergy. Recipes can't know about cross-contamination or brand differences.</p>
   {% else %}
     <div class="empty-state">
-      <h1>{{ "That's everything I have for those choices" if ran_out else "Nothing matched just yet" }}</h1>
-      <p>{{ "You've seen all the meals that suit your dietary needs and these choices." if ran_out else "Your dietary needs and choices left no recipes. Try more time, a different meal, or any cuisine." }}</p>
+      {% if library_empty %}
+        <h1>The recipe library is empty</h1>
+        <p>Something is wrong on our side: no recipes have been loaded yet. It's not you.</p>
+      {% else %}
+        <h1>{{ "That's everything I have for you" if ran_out else "No recipes suit your dietary needs yet" }}</h1>
+        <p>{{ "You've seen every meal that suits your dietary needs." if ran_out else "Your dietary needs leave no recipes at the moment. We're adding more all the time." }}</p>
+      {% endif %}
       <a class="button button-primary" href="{{ url_for('meals.home') }}">Try different choices</a>
     </div>
   {% endif %}

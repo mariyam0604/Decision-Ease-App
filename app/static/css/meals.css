@@ -64,6 +64,8 @@
 .badge { display: inline-block; margin: 0 0 10px; padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; }
 .badge-ok { background: #DDEFE5; color: #1D4D36; }
 .badge-change { background: #FFF1C9; color: #6B520A; }
+.badge-close { background: #EAE5DC; color: #4A4437; }
+.loosened-note { margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-bg); color: var(--accent-ink); font-size: 13.5px; line-height: 1.55; }
 .label-note { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: #EEF3F4; color: #2D4A52; font-size: 13px; line-height: 1.5; }
 .meal-card .button { margin-top: 14px; }
 .button-big { padding: 16px 30px; font-size: 16px; }

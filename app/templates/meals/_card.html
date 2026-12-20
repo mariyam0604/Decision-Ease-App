@@ -3,6 +3,9 @@
   <p class="meal-meta">{{ cuisine_labels.get(c.recipe.cuisine, c.recipe.cuisine) }} · {{ c.recipe.total_minutes | duration }} · serves {{ c.recipe.servings }}</p>
   <h2>{{ c.recipe.title }}</h2>
   <p class="meal-desc">{{ c.recipe.description }}</p>
+  {% if c.close %}
+    <p class="badge badge-close">Close match: {{ c.close | join(' · ') }}</p>
+  {% endif %}
   {% if c.status == 'fine' %}
     <p class="badge badge-ok">Fine as written for you</p>
   {% else %}

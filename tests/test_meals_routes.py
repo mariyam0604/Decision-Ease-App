@@ -142,15 +142,74 @@ def test_every_suggestion_is_safe_for_the_saved_profile(user_client, app):
     assert set(collected) == expected  # nothing safe was lost either
 
 
-def test_filters_are_respected(user_client):
+def test_exact_matches_come_first_and_extras_are_labelled_close_matches(user_client):
     set_profile(user_client)
     r = pick(user_client, meal="dessert", minutes="60", cuisine="pakistani")
     slugs = shown_slugs(r)
-    assert slugs and set(slugs) <= {"kheer", "suji-halwa"}
-    r = pick(user_client, meal="breakfast", minutes="15")
+    page = r.get_data(as_text=True)
+    assert slugs[:2] == ["kheer", "suji-halwa"] or set(slugs[:2]) == {"kheer", "suji-halwa"}
+    assert len(slugs) == 3                       # topped up with a close match
+    assert "Close match" in page and "Not Pakistani" in page
+    assert "2 meals matched everything you picked" in page
+
+
+def test_exact_filters_still_work_when_enough_recipes_match(user_client):
+    set_profile(user_client)
+    r = pick(user_client, meal="lunch", minutes="30")
     for slug in shown_slugs(r):
         rec = Recipe.query.filter_by(slug=slug).one()
-        assert "breakfast" in rec.meal_types and rec.total_minutes <= 15
+        assert "lunch" in rec.meal_types and rec.total_minutes <= 30
+    assert "Close match" not in r.get_data(as_text=True)
+
+
+def test_an_impossible_combination_still_gives_meals(user_client):
+    set_profile(user_client)
+    r = pick(user_client, meal="breakfast", minutes="15", cuisine="korean")
+    page = r.get_data(as_text=True)
+    assert len(shown_slugs(r)) == 3
+    assert "Nothing matched everything you picked" in page and "Close match" in page
+
+
+def test_just_pick_for_me_always_returns_three_meals(user_client):
+    set_profile(user_client)
+    for _ in range(5):
+        assert len(shown_slugs(pick(user_client))) == 3
+
+
+def test_loosening_filters_never_loosens_dietary_needs(user_client):
+    allergies = ["milk", "gluten", "peanut", "egg"]
+    set_profile(user_client, halal=True, allergies=allergies, strict=True)
+    profile = Profile(halal=True, allergies=frozenset(allergies), strict_allergies=True)
+    recipes = {r.slug: r for r in Recipe.query.all()}
+    for fields in ({"meal": "dessert", "minutes": "15", "cuisine": "korean"},
+                   {"meal": "breakfast", "minutes": "15"}, {"cuisine": "thai"}, {}):
+        seen = []
+        for _ in range(20):
+            slugs = shown_slugs(pick(user_client, seen=",".join(seen), **fields))
+            if not slugs:
+                break
+            seen += slugs
+            for slug in slugs:
+                assert evaluate_recipe(recipes[slug], profile).usable, (fields, slug)
+
+
+def test_relaxing_order_is_cuisine_then_time_then_meal():
+    from app.meals.engine import Filters
+    from app.meals.routes import _relaxed_levels
+
+    levels = _relaxed_levels(Filters(meal_type="dinner", max_minutes=15, cuisine="thai"))
+    assert [(l.cuisine, l.max_minutes, l.meal_type) for l in levels] == [
+        ("thai", 15, "dinner"), (None, 15, "dinner"), (None, 30, "dinner"), (None, 60, "dinner"),
+        (None, None, "dinner"), (None, None, None)]
+    assert len(_relaxed_levels(Filters())) == 1
+
+
+def test_empty_recipe_library_gets_an_honest_message(user_client):
+    set_profile(user_client)
+    Recipe.query.delete()
+    db.session.commit()
+    r = pick(user_client)
+    assert r.status_code == 200 and b"recipe library is empty" in r.data
 
 
 def test_nonsense_filters_are_ignored_not_crashed_on(user_client):
@@ -162,12 +221,16 @@ def test_nonsense_filters_are_ignored_not_crashed_on(user_client):
 
 
 def test_running_out_of_options_says_so(user_client):
-    set_profile(user_client)
-    r = pick(user_client, meal="dessert")
-    seen = ",".join(shown_slugs(r))
-    r = pick(user_client, meal="dessert", seen=seen)
-    r = pick(user_client, meal="dessert", seen=seen + "," + ",".join(shown_slugs(r)))
-    assert b"everything I have" in r.data or b"Nothing matched" in r.data
+    set_profile(user_client, allergies=["milk", "egg", "gluten", "soy"], strict=True)
+    seen, last = [], None
+    for _ in range(40):
+        last = pick(user_client, seen=",".join(seen), meal="dessert")
+        slugs = shown_slugs(last)
+        if not slugs:
+            break
+        assert not set(slugs) & set(seen)
+        seen += slugs
+    assert b"everything I have" in last.data
 
 
 # ------------------------------------------------------- recipe page ----
