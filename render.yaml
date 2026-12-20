@@ -19,3 +19,5 @@ services:
         generateValue: true     # Render creates a strong random key for you
       - key: DATABASE_URL
         sync: false             # you paste the Neon connection string in the dashboard
+      - key: DATA_ENCRYPTION_KEY
+        sync: false             # key that encrypts allergies and diet choices (see README)

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "meals/_card.html" import card with context %}
+{% block title %}Your meal · Decision Ease{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">{% endblock %}
+
+{% block content %}
+<section class="meals-shell page-shell">
+  <a class="back-link" href="{{ url_for('meals.home') }}">← Change my choices</a>
+
+  {% if cards %}
+    <span class="eyebrow">HERE'S WHAT I'D MAKE</span>
+    {% if filters.meal_type or filters.max_minutes or mood_label or cuisine_label %}
+      <p class="filter-summary">
+        {% if filters.meal_type %}<span>{{ filters.meal_type | capitalize }}</span>{% endif %}
+        {% if filters.max_minutes %}<span>Up to {{ '1 hour' if filters.max_minutes == 60 else filters.max_minutes ~ ' min' }}</span>{% endif %}
+        {% if mood_label %}<span>{{ mood_label[0] }} {{ mood_label[1] }}</span>{% endif %}
+        {% if cuisine_label %}<span>{{ cuisine_label }}</span>{% endif %}
+      </p>
+    {% endif %}
+
+    {{ card(cards[0], main=True) }}
+
+    <form method="post" action="{{ url_for('meals.pick') }}" class="again-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="meal" value="{{ filters.meal_type or '' }}">
+      <input type="hidden" name="minutes" value="{{ filters.max_minutes or '' }}">
+      <input type="hidden" name="mood" value="{{ filters.mood or '' }}">
+      <input type="hidden" name="cuisine" value="{{ filters.cuisine or '' }}">
+      <input type="hidden" name="seen" value="{{ seen }}">
+      <button type="submit" class="button button-outline">Not this one, show me something else</button>
+    </form>
+
+    {% if cards | length > 1 %}
+      <h3 class="alt-title">Or maybe</h3>
+      <div class="alt-grid">
+        {% for c in cards[1:] %}{{ card(c) }}{% endfor %}
+      </div>
+    {% endif %}
+    <p class="label-reminder">Always read ingredient labels, especially if you have a serious allergy. Recipes can't know about cross-contamination or brand differences.</p>
+  {% else %}
+    <div class="empty-state">
+      <h1>{{ "That's everything I have for those choices" if ran_out else "Nothing matched just yet" }}</h1>
+      <p>{{ "You've seen all the meals that suit your dietary needs and these choices." if ran_out else "Your dietary needs and choices left no recipes. Try more time, a different meal, or any cuisine." }}</p>
+      <a class="button button-primary" href="{{ url_for('meals.home') }}">Try different choices</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

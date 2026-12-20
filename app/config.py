@@ -7,6 +7,8 @@ def _database_url() -> str:
     if not url:
         # Local development: a SQLite file inside the "instance" folder.
         return "sqlite:///decision_ease.db"
+    # Providers hand out "postgres://" or "postgresql://". SQLAlchemy 2.1 would then look for
+    # the newer "psycopg" (v3) driver, but we install "psycopg2", so name the driver explicitly.
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
             url = "postgresql+psycopg2://" + url[len(prefix):]
@@ -29,6 +31,7 @@ class Config:
 
     WTF_CSRF_TIME_LIMIT = 3600
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB request limit (for future uploads)
+    DATA_ENCRYPTION_KEY = os.environ.get("DATA_ENCRYPTION_KEY", "")
     RATELIMIT_STORAGE_URI = "memory://"
     RATELIMIT_HEADERS_ENABLED = True
     FORCE_HTTPS = False

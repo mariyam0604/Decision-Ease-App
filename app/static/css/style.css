@@ -223,7 +223,8 @@ h1, h2, h3, p { margin-top: 0; }
 .module-details { margin-top: 8px; max-width: 440px; font-size: 14px; }
 
 @media (max-width: 800px) {
-  .header-actions { gap: 10px; }
+  .header-actions { gap: 10px; margin-left: auto; }
+  .main-nav { flex: 1 1 100%; }
   .install-button { display: none; }
   .install-button:not([hidden]) { display: inline-block; }
 }

@@ -17,14 +17,6 @@ from ..extensions import db, limiter
 from . import bp
 
 MODULES = {
-    "meals": {
-        "name": "Meals",
-        "emoji": "🍽️",
-        "kicker": "NEXT TO ARRIVE",
-        "description": "Find something delicious without spending forever deciding.",
-        "status": "Being built right now",
-        "details": "Tell us your time, mood, halal and allergy needs, and what's in your kitchen. We'll suggest a meal.",
-    },
     "tasks": {
         "name": "Tasks",
         "emoji": "✓",
@@ -49,7 +41,7 @@ def home():
     return render_template("index.html", active_page="home")
 
 
-@bp.route("/<any(meals,tasks,wardrobe):module>")
+@bp.route("/<any(tasks,wardrobe):module>")
 @login_required
 def module(module):
     info = MODULES[module]

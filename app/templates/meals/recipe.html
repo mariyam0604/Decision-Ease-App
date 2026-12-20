@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ recipe.title }} · Decision Ease{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">{% endblock %}
+{% block content %}
+<article class="meals-shell page-shell recipe-page">
+  <a class="back-link" href="{{ url_for('meals.home') }}">← Back to Meals</a>
+  <span class="eyebrow">{{ cuisine_label | upper }}</span>
+  <h1>{{ recipe.title }}</h1>
+  <p class="meals-lead">{{ recipe.description }}</p>
+
+  {% if not evaluation.usable %}
+    <div class="notice-box notice-warn">
+      <strong>This recipe doesn't suit your dietary needs.</strong>
+      {{ blocked_reason }}. Head back and we'll find you something else.
+      <a class="button button-small button-primary" href="{{ url_for('meals.home') }}">Back to Meals</a>
+    </div>
+  {% else %}
+    <ul class="meta-row">
+      <li><strong>{{ recipe.total_minutes | duration }}</strong> in total{% if recipe.wait_minutes %} (includes {{ recipe.wait_minutes | duration }} waiting){% endif %}</li>
+      <li>{{ ['Not spicy', 'Mild', 'Medium spicy', 'Hot'][recipe.spice] }}</li>
+      <li>{{ ['', 'Easy', 'Some effort', 'Involved'][recipe.effort] }}</li>
+    </ul>
+
+    <div class="servings" aria-label="Servings">
+      <span>Serves</span>
+      {% if servings > 1 %}<a class="step-btn" href="{{ url_for('meals.recipe', slug=recipe.slug, servings=servings - 1) }}" aria-label="Fewer servings">−</a>{% else %}<span class="step-btn step-off">−</span>{% endif %}
+      <strong>{{ servings }}</strong>
+      {% if servings < 12 %}<a class="step-btn" href="{{ url_for('meals.recipe', slug=recipe.slug, servings=servings + 1) }}" aria-label="More servings">+</a>{% else %}<span class="step-btn step-off">+</span>{% endif %}
+    </div>
+
+    {% if changes %}
+      <div class="notice-box notice-change">
+        <strong>Small changes for your dietary needs</strong>
+        <ul class="change-list">
+          {% for text in changes %}
+            <li>{{ text }}{% if change_notes[loop.index0] %} <em>{{ change_notes[loop.index0] }}</em>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    {% for n in evaluation.notices %}
+      <div class="notice-box notice-label"><strong>Check the label:</strong> {{ n.ingredient }}. {{ n.text }}</div>
+    {% endfor %}
+
+    <div class="recipe-grid">
+      <section>
+        <h2>Ingredients</h2>
+        <ul class="ingredient-list">
+          {% for ln in lines %}
+            <li>
+              <span class="amount">{{ ln.amount }}</span>
+              <span>{{ ln.name }}{% if ln.prep %}, {{ ln.prep }}{% endif %}{% if ln.optional %} <em class="opt">(optional)</em>{% endif %}
+                {% if ln.swapped %}<em class="swap">instead of {{ ln.original }}</em>{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+      <section>
+        <h2>Method</h2>
+        <ol class="step-list">
+          {% for step in steps %}
+            <li>
+              <p>{{ step.text }}</p>
+              {% if step.timer %}
+                <button type="button" class="timer-btn" data-minutes="{{ step.timer }}">Start {{ step.timer }} min timer</button>
+                <span class="timer-display" aria-live="polite"></span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+        {% if recipe.tips %}<p class="tip"><strong>Tip:</strong> {{ recipe.tips }}</p>{% endif %}
+      </section>
+    </div>
+
+    <p class="label-reminder">
+      Always read ingredient labels, especially if you have a serious allergy. Recipes can't know about cross-contamination or brand differences.
+      {% if recipe.tested_status == 'untested' %}This recipe hasn't been kitchen-tested yet, so trust your own judgement on seasoning and timings.{% endif %}
+    </p>
+  {% endif %}
+</article>
+<script src="{{ url_for('static', filename='js/meals.js') }}" defer></script>
+{% endblock %}

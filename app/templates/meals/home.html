@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Meals · Decision Ease{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">{% endblock %}
+
+{% macro chips(name, label, options) %}
+<fieldset class="choice-group">
+  <legend>{{ label }}</legend>
+  <div class="chips">
+    <label class="chip"><input type="radio" name="{{ name }}" value="" checked><span>Any</span></label>
+    {% for value, text in options %}
+      <label class="chip"><input type="radio" name="{{ name }}" value="{{ value }}"><span>{{ text }}</span></label>
+    {% endfor %}
+  </div>
+</fieldset>
+{% endmacro %}
+
+{% block content %}
+<section class="meals-shell page-shell">
+  <span class="eyebrow">MEALS</span>
+  <h1>What should we eat?</h1>
+  <p class="meals-lead">One answer, not twenty. Let us choose, or tell us a little and we'll narrow it down.</p>
+
+  {% if profile_state != 'ok' %}
+    <div class="notice-box">
+      {% if profile_state == 'missing' %}
+        <strong>First, your dietary needs.</strong> Halal, vegetarian, allergies, or none. We need this before suggesting anything.
+      {% else %}
+        <strong>We couldn't read your saved dietary needs.</strong> Please set them again. We won't guess where allergies are concerned.
+      {% endif %}
+      <a class="button button-small button-primary" href="{{ url_for('meals.profile') }}">Set my dietary needs</a>
+    </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('meals.pick') }}" class="pick-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="pick-button">Just pick for me</button>
+  </form>
+
+  <form method="post" action="{{ url_for('meals.pick') }}" class="filter-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Or tell us a bit more</h2>
+    {{ chips('meal', 'Which meal?', meal_options) }}
+    {{ chips('minutes', 'How much time do you have?', time_options) }}
+    {{ chips('mood', 'How are you feeling?', mood_options) }}
+    <div class="field">
+      <label for="cuisine">Any cuisine in mind?</label>
+      <select id="cuisine" name="cuisine">
+        <option value="">Any cuisine</option>
+        {% for key, text in cuisines %}<option value="{{ key }}">{{ text }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="button button-primary button-block">Find my meal</button>
+  </form>
+
+  <p class="meals-foot">
+    {% if profile_state == 'ok' %}Your dietary needs are saved. <a href="{{ url_for('meals.profile') }}">Change them</a>{% endif %}
+  </p>
+</section>
+{% endblock %}

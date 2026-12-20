@@ -17,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
   <header class="site-header">
@@ -26,7 +27,7 @@
     </a>
     <nav class="main-nav" aria-label="Main navigation">
       <a class="{{ 'active' if active_page == 'home' else '' }}" href="{{ url_for('main.home') }}">Home</a>
-      <a class="{{ 'active' if active_page == 'meals' else '' }}" href="{{ url_for('main.module', module='meals') }}">Meals</a>
+      <a class="{{ 'active' if active_page == 'meals' else '' }}" href="{{ url_for('meals.home') }}">Meals</a>
       <a class="{{ 'active' if active_page == 'wardrobe' else '' }}" href="{{ url_for('main.module', module='wardrobe') }}">Wardrobe</a>
       <a class="{{ 'active' if active_page == 'tasks' else '' }}" href="{{ url_for('main.module', module='tasks') }}">Tasks</a>
     </nav>

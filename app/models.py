@@ -48,10 +48,19 @@ class User(UserMixin, db.Model):
 
     def export_data(self) -> dict:
         """Everything we store about this user (used by 'Download my data')."""
+        from .meals.profile import ProfileMissing, ProfileUnreadable, profile_data
+
+        try:
+            diet = profile_data(self)
+        except ProfileMissing:
+            diet = None
+        except ProfileUnreadable:
+            diet = "saved, but could not be decrypted"
         return {
             "email": self.email,
             "display_name": self.display_name,
             "created_at": self.created_at.isoformat() if self.created_at else None,
+            "dietary_needs": diet,
         }
 
 

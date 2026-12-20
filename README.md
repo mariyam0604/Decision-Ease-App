@@ -3,8 +3,8 @@
 Less overthinking, more living. A Flask web app (installable on phones as a PWA) that helps
 with everyday decisions: **Meals**, **Tasks** and **Wardrobe**.
 
-**Status:** Foundation done (secure login, database, installable app, deployment). Meals engine and the first
-50 recipes are done; the Meals screens are next, then Tasks, then Wardrobe.
+**Status:** Foundation done (secure login, database, installable app, deployment). Meals is working end to end:
+50 recipes, dietary profile (encrypted), "Just pick for me", recipe pages with timers. Tasks and Wardrobe come next.
 
 ## What is inside
 
@@ -73,6 +73,23 @@ flask meals suggest --have eggs --have tomato --have onion      # cook with what
 
 Recipes live in `app/meals/data/`. After adding or editing one, run `flask meals validate`. It checks units,
 ingredients, timings, unused ingredients, food-safety wording and more before anything reaches the database.
+
+## Encrypting allergies and diet choices
+
+A person's halal, vegetarian and allergy choices are encrypted before they are saved. Generate a key once:
+
+```powershell
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+Put it in Render as the environment variable `DATA_ENCRYPTION_KEY` (and in your local `.env` if you like).
+**Set it before real people save their profiles.** Changing or adding the key later makes already-saved profiles
+unreadable, and those people would have to enter them again. If you ever need to replace the key, put the new key
+first and keep the old one after a comma (`NEW,OLD`) so old data stays readable. Without this variable the app
+derives a key from `SECRET_KEY`, which works but is less flexible.
+
+If a saved profile can't be decrypted, the app asks the person to set it again. It never guesses where allergies
+are concerned.
 
 ## Security notes
 

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Your dietary needs · Decision Ease{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">{% endblock %}
+{% block content %}
+<section class="auth-shell page-shell">
+  <div class="auth-card auth-card-wide">
+    <h1>Your dietary needs</h1>
+    <p class="auth-lead">We use this for every meal suggestion. You can change it any time. Choose nothing if you have no restrictions.</p>
+
+    {% if unreadable %}
+      <div class="notice-box notice-warn">We couldn't read what you saved before, so please set it again. We won't guess where allergies are concerned.</div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label class="switch-row">
+        <input type="checkbox" name="halal" {{ 'checked' if current.halal }}>
+        <span><strong>Halal</strong><small>We hide or adjust anything that isn't halal. We assume you buy halal-certified meat, and we show a note when a product's brand matters, like cheese or soy sauce.</small></span>
+      </label>
+      <label class="switch-row">
+        <input type="checkbox" name="vegetarian" {{ 'checked' if current.vegetarian }}>
+        <span><strong>Vegetarian</strong><small>No meat, fish or shellfish.</small></span>
+      </label>
+
+      <fieldset class="choice-group">
+        <legend>Allergies</legend>
+        <div class="chips">
+          {% for key, label in allergens %}
+            <label class="chip chip-allergy"><input type="checkbox" name="allergies" value="{{ key }}" {{ 'checked' if key in current.allergies }}><span>{{ label | capitalize }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <label class="switch-row">
+        <input type="checkbox" name="strict_allergies" {{ 'checked' if current.strict_allergies }}>
+        <span><strong>Strict allergy mode</strong><small>Hide any recipe that needs even a small change because of an allergy, instead of suggesting a swap. Recommended for severe allergies.</small></span>
+      </label>
+
+      <button type="submit" class="button button-primary button-block">{{ 'Save changes' if exists else 'Save and continue' }}</button>
+    </form>
+    <p class="privacy-note">These choices count as sensitive personal information, so they're encrypted before they're saved. You can download or delete them from your account page.</p>
+  </div>
+</section>
+{% endblock %}

@@ -6,6 +6,7 @@ from flask_talisman import Talisman
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import get_config
+from . import crypto
 from .extensions import csrf, db, limiter, login_manager, migrate
 
 CSP = {
@@ -39,6 +40,7 @@ def create_app(config_object=None):
     if not app.config.get("TESTING"):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
+    crypto.init_app(app)
     db.init_app(app)
     migrate.init_app(app, db)
     csrf.init_app(app)
@@ -59,9 +61,11 @@ def create_app(config_object=None):
     from .main import bp as main_bp
     from .meals import models as _meal_models  # noqa: F401  (registers the tables)
     from .meals.cli import meals_cli
+    from .meals.routes import bp as meals_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(meals_bp)
     app.cli.add_command(meals_cli)
 
     register_error_handlers(app)

@@ -1,0 +1,19 @@
+{% macro card(c, main=False) %}
+<article class="meal-card {{ 'meal-card-main' if main else '' }}">
+  <p class="meal-meta">{{ cuisine_labels.get(c.recipe.cuisine, c.recipe.cuisine) }} · {{ c.recipe.total_minutes | duration }} · serves {{ c.recipe.servings }}</p>
+  <h2>{{ c.recipe.title }}</h2>
+  <p class="meal-desc">{{ c.recipe.description }}</p>
+  {% if c.status == 'fine' %}
+    <p class="badge badge-ok">Fine as written for you</p>
+  {% else %}
+    <p class="badge badge-change">Works with a small change</p>
+    <ul class="change-list">
+      {% for text in c.changes %}<li>{{ text }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% for n in c.notices %}
+    <p class="label-note"><strong>Check the label:</strong> {{ n.ingredient }}. {{ n.text }}</p>
+  {% endfor %}
+  <a class="button {{ 'button-primary button-big' if main else 'button-outline button-small' }}" href="{{ url_for('meals.recipe', slug=c.recipe.slug) }}">{{ 'Cook this' if main else 'See recipe' }}</a>
+</article>
+{% endmacro %}

@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from ..extensions import db
 
 
@@ -102,3 +104,19 @@ class Substitution(db.Model):
 
     recipe_ingredient = db.relationship("RecipeIngredient", back_populates="substitutions")
     substitute = db.relationship("Ingredient")
+
+
+class DietProfile(db.Model):
+    """One person's dietary needs. Everything sensitive is stored encrypted in `data_enc`."""
+
+    __tablename__ = "diet_profiles"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), unique=True,
+                        nullable=False, index=True)
+    data_enc = db.Column(db.Text, nullable=False)
+    updated_at = db.Column(db.DateTime(timezone=True), nullable=False,
+                           default=lambda: datetime.now(timezone.utc))
+
+    user = db.relationship("User", backref=db.backref("diet_profile", uselist=False,
+                                                       cascade="all, delete-orphan"))
