@@ -191,8 +191,12 @@ def render_steps(recipe, evaluation: Evaluation) -> list:
     out = []
     for step in recipe.steps:
         only_if = step.get("only_if")
-        if only_if and only_if in evaluation.omitted:
-            continue
+        if only_if:
+            if only_if.startswith("!"):          # "!x": only when ingredient x has been left out
+                if only_if[1:] not in evaluation.omitted:
+                    continue
+            elif only_if in evaluation.omitted:  # "x": skipped when ingredient x has been left out
+                continue
         text = _TOKEN.sub(lambda m: names.get(m.group(1), m.group(1)), step["text"])
         out.append({"text": text[:1].upper() + text[1:], "timer": step.get("timer")})
     return out

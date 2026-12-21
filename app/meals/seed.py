@@ -39,10 +39,11 @@ def parse_ingredients(text: str = CATALOGUE) -> list:
 
 def load_recipes() -> list:
     from .data import (recipes_americas, recipes_asia, recipes_batch2_a, recipes_batch2_b, recipes_europe,
-                       recipes_middle_east_west, recipes_south_asia)
+                       recipes_middle_east_west, recipes_south_asia, recipes_batch3_a, recipes_batch3_b, recipes_batch3_c, recipes_batch3_d)
     out = []
     for module in (recipes_south_asia, recipes_middle_east_west, recipes_europe, recipes_asia,
-                   recipes_americas, recipes_batch2_a, recipes_batch2_b):
+                   recipes_americas, recipes_batch2_a, recipes_batch2_b, recipes_batch3_a, recipes_batch3_b,
+                   recipes_batch3_c, recipes_batch3_d):
         out.extend(module.RECIPES)
     return out
 
@@ -137,8 +138,15 @@ def validate(ingredients: list, recipes: list) -> list:
                 bad("a step is too long")
             if st["timer"] is not None and not 1 <= st["timer"] <= total:
                 bad(f"timer of {st['timer']} min is longer than the whole recipe")
-            if st["only_if"] and st["only_if"] not in recipe_slugs:
+            if st["only_if"] and st["only_if"].lstrip("!") not in recipe_slugs:
                 bad(f"step depends on '{st['only_if']}', which is not in the recipe")
+        roles = {line["slug"]: line["role"] for line in r["ingredients"]}
+        for st in r["steps"]:
+            optional_here = {t for t in TOKEN.findall(st["text"]) if roles.get(t) == "optional"}
+            guard = (st["only_if"] or "").lstrip("!")
+            if optional_here and optional_here != {guard}:
+                bad(f"a step mentions optional {sorted(optional_here)} but depends on '{guard}': "
+                    f"each optional ingredient needs its own step, or the step could name a missing ingredient")
         for token in TOKEN.findall(step_text):
             used.add(token)
             if token not in recipe_slugs:

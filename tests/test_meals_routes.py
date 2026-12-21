@@ -141,7 +141,7 @@ def test_every_suggestion_is_safe_for_the_saved_profile(user_client, app):
     profile = Profile(halal=True, allergies=frozenset(allergies))
     recipes = {r.slug: r for r in Recipe.query.all()}
     seen, collected = [], []
-    for _ in range(40):
+    for _ in range(400):
         r = pick(user_client, seen=",".join(seen))
         slugs = shown_slugs(r)
         if not slugs:

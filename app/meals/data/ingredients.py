@@ -105,7 +105,7 @@ quinoa|quinoa|plant|halal||
 rolled-oats|rolled oats|plant|halal|gluten||Oats are often processed alongside wheat. Choose certified gluten-free oats if you avoid gluten.
 flour|plain flour|plant|halal|gluten||
 gf-flour|gluten-free flour blend|plant|halal|||Gluten-free products can contain other allergens such as milk, egg or soy. Check the label.
-bread|bread slices|plant|halal|gluten||
+bread|bread|plant|halal|gluten||
 gf-bread|gluten-free bread|plant|halal|||Gluten-free products can contain other allergens such as milk, egg or soy. Check the label.
 spaghetti|spaghetti|plant|halal|gluten||
 penne|penne|plant|halal|gluten||
@@ -174,4 +174,36 @@ udon-noodles|udon noodles|plant|halal|gluten||
 kimchi|kimchi|fish|check|fish,shellfish||Kimchi is usually made with fish sauce or shrimp and sometimes other seasonings. Check the label for alcohol and animal ingredients.
 black-beans-canned|canned black beans|plant|halal||
 leek|leeks|plant|halal||
+# --- added in batch 3 ---
+sweet-potato|sweet potatoes|plant|halal||
+zucchini|zucchini (courgette)|plant|halal||
+green-beans|green beans|plant|halal||
+bean-sprouts|bean sprouts|plant|halal||
+mango|ripe mango|plant|halal||
+orange|oranges|plant|halal||
+dates|soft dates|plant|halal||
+raisins|raisins|plant|halal||
+walnuts|walnuts|plant|halal|tree_nut||
+peanut-butter|peanut butter|plant|halal|peanut||
+desiccated-coconut|desiccated coconut|plant|halal||
+condensed-milk|sweetened condensed milk|dairy|halal|milk||
+dark-chocolate|dark chocolate|plant|halal|milk,soy||Many dark chocolates contain traces of milk or soy. Check the label.
+vanilla-extract|vanilla extract|plant|check|||Most vanilla extract is made with alcohol. Choose an alcohol-free vanilla, or leave it out.
+dijon-mustard|Dijon mustard|plant|check|||Traditional Dijon mustard contains white wine. Choose a wine-free mustard.
+dried-thyme|dried thyme|plant|halal||
+tea-leaves|black tea leaves or tea bags|plant|halal||
+instant-coffee|instant coffee|plant|halal||
+ketchup|tomato ketchup|plant|halal||
+zaatar|za'atar|plant|halal|sesame||
+glutinous-rice|glutinous (sticky) rice|plant|halal||
+glass-noodles|sweet potato glass noodles|plant|halal||
+nori|nori seaweed sheets|plant|halal||
+panko|panko breadcrumbs|plant|halal|gluten||
+baguette|baguette|plant|halal|gluten||
+puff-pastry|puff pastry|plant|halal|gluten,milk||Some brands are dairy-free, but many contain butter. Check the label.
+shortcrust-pastry|shortcrust pastry|plant|halal|gluten,milk||Some brands are dairy-free, but many contain butter. Check the label.
+gruyere|gruyere or emmental|dairy|check|milk||Traditional Swiss cheeses are set with animal rennet. Look for a halal-certified or vegetarian-rennet cheese.
+turkey-ham|turkey ham|meat|halal||
+ice-cream|vanilla ice cream|dairy|check|milk,egg||Some ice cream contains gelatin or alcohol-based flavouring. Look for a halal-certified one.
+gochujang|gochujang (Korean chili paste)|plant|check|soy,gluten||Some gochujang contains a little alcohol. Look for a halal-certified brand.
 """
