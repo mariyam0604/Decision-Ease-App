@@ -3,6 +3,11 @@
   <p class="meal-meta">{{ cuisine_labels.get(c.recipe.cuisine, c.recipe.cuisine) }} · {{ c.recipe.total_minutes | duration }} · serves {{ c.recipe.servings }}</p>
   <h2>{{ c.recipe.title }}</h2>
   <p class="meal-desc">{{ c.recipe.description }}</p>
+  {% if c.missing is not none %}
+    {% if c.missing %}<p class="badge badge-close">You'd need: {{ c.missing | join(', ') }}</p>
+    {% else %}<p class="badge badge-ok">You have everything</p>{% endif %}
+  {% endif %}
+  {% if c.favorite %}<p class="fav-mark">★ One of your favourites</p>{% endif %}
   {% if c.close %}
     <p class="badge badge-close">Close match: {{ c.close | join(' · ') }}</p>
   {% endif %}

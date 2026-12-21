@@ -48,6 +48,7 @@ class User(UserMixin, db.Model):
 
     def export_data(self) -> dict:
         """Everything we store about this user (used by 'Download my data')."""
+        from .meals.models import RecipeView
         from .meals.profile import ProfileMissing, ProfileUnreadable, profile_data
 
         try:
@@ -61,6 +62,9 @@ class User(UserMixin, db.Model):
             "display_name": self.display_name,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "dietary_needs": diet,
+            "favourite_recipes": [f.recipe_slug for f in self.favorite_recipes],
+            "recently_viewed_recipes": [v.recipe_slug for v in
+                                        self.recipe_views.order_by(RecipeView.viewed_at.desc())],
         }
 
 

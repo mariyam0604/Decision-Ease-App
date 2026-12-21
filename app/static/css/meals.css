@@ -121,3 +121,13 @@
 .broaden { margin: 1.25rem 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .broaden-title { width: 100%; margin: 0 0 .25rem; font-weight: 600; }
 .broaden-form { margin: 0; }
+
+.meals-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0; }
+.pantry-grid { display: flex; flex-wrap: wrap; gap: .4rem; max-height: 22rem; overflow-y: auto; padding: .25rem; margin: .5rem 0 1rem; }
+.pantry-chip[hidden] { display: none; }
+.pantry-count { color: var(--muted, #5b6b6a); font-size: .9rem; margin: .25rem 0; }
+.fav-form { margin: 0 0 1rem; }
+.fav-mark { font-size: .85rem; font-weight: 600; margin: .25rem 0; }
+.saved-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .75rem; }
+.saved-item { border: 1px solid rgba(0,0,0,.1); border-radius: 12px; padding: .9rem 1rem; }
+.saved-item h2 { font-size: 1.1rem; margin: 0 0 .15rem; }

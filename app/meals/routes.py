@@ -6,6 +6,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from flask_login import current_user, login_required
 
 from ..auth.routes import _is_safe_next
+from . import activity
 from .library import library
 from .engine import (ALLERGEN_LABELS, ALLERGENS, MEAL_TYPES, MOODS, Filters, Profile, evaluate_recipe,
                      format_amount, render_steps, suggest)
@@ -82,6 +83,30 @@ def _seen_from_form(form) -> list:
 TIME_STRETCH = {15: 25, 30: 45, 60: 90}
 
 
+MAX_PANTRY = 120
+
+
+def _pantry_ingredients() -> list:
+    """Every non-staple ingredient used by a recipe, as (slug, name), sorted by name.
+    Staples (salt, oil, common spices) are assumed to be at home, so they are not asked about."""
+    seen = {}
+    for recipe in library().recipes():
+        for line in recipe.ingredients:
+            ing = line.ingredient
+            if not ing.is_staple and ing.slug not in seen:
+                seen[ing.slug] = ing.name
+    return sorted(seen.items(), key=lambda kv: kv[1].lower())
+
+
+def _have_from_form(form) -> list:
+    known = {slug for slug, _ in _pantry_ingredients()}
+    out = []
+    for value in form.getlist("have"):
+        if value in known and value not in out:
+            out.append(value)
+    return out[:MAX_PANTRY]
+
+
 def _relaxed_levels(filters: Filters) -> list:
     """The exact request first, then the same request with a slightly longer time limit.
     Cuisine, meal type and dietary needs are never loosened."""
@@ -91,12 +116,12 @@ def _relaxed_levels(filters: Filters) -> list:
     return levels
 
 
-def suggest_with_fallback(candidates, profile, filters: Filters, count: int = 3) -> list:
+def suggest_with_fallback(candidates, profile, filters: Filters, count: int = 3, **kwargs) -> list:
     """Best exact matches first, then slightly longer ones, until we have `count` meals."""
     chosen, taken = [], set()
     for level in _relaxed_levels(filters):
         remaining = [r for r in candidates if r.slug not in taken]
-        for s in suggest(remaining, profile, level, count=count - len(chosen)):
+        for s in suggest(remaining, profile, level, count=count - len(chosen), **kwargs):
             chosen.append(s)
             taken.add(s.recipe.slug)
         if len(chosen) >= count:
@@ -150,11 +175,16 @@ def home():
 def pick():
     filters = _filters_from_form(request.form)
     seen = _seen_from_form(request.form)
+    have = _have_from_form(request.form)
     profile = load_profile(current_user)
 
     all_recipes = library().recipes()
     candidates = [r for r in all_recipes if r.slug not in seen]
-    suggestions = suggest_with_fallback(candidates, profile, filters, count=3)
+    extra = {"favorites": frozenset(activity.favorite_slugs(current_user)),
+             "recent": frozenset(activity.recent_slugs(current_user))}
+    if have:
+        extra.update(pantry=set(have), max_missing=2)
+    suggestions = suggest_with_fallback(candidates, profile, filters, count=3, **extra)
     shown = seen + [s.recipe.slug for s in suggestions]
 
     cards = [{
@@ -163,14 +193,80 @@ def pick():
         "changes": _describe_changes(s.evaluation),
         "notices": s.evaluation.notices,
         "close": _mismatches(s.recipe, filters),
+        "missing": list(s.missing) if have else None,
+        "favorite": s.recipe.slug in extra["favorites"],
     } for s in suggestions]
     exact = sum(1 for c in cards if not c["close"])
     return render_template(
         "meals/result.html", active_page="meals", cards=cards, filters=filters, seen=",".join(shown[-MAX_SEEN:]),
         cuisine_labels=CUISINE_LABELS, exact=exact, library_empty=not all_recipes,
         mood_label=MOOD_LABELS.get(filters.mood), cuisine_label=CUISINE_LABELS.get(filters.cuisine),
-        ran_out=bool(seen) and not cards,
+        ran_out=bool(seen) and not cards, have=have,
     )
+
+
+@bp.route("/pantry")
+@needs_profile
+def pantry():
+    return render_template(
+        "meals/pantry.html", active_page="meals", ingredients=_pantry_ingredients(),
+        meal_options=[(m, m.capitalize()) for m in MEAL_TYPES],
+        time_options=[(t, "1 hour" if t == 60 else f"{t} min") for t in TIME_CHOICES],
+        max_pantry=MAX_PANTRY,
+    )
+
+
+def _back_target(default_endpoint, **values):
+    target = request.form.get("next", "")
+    return target if _is_safe_next(target) else url_for(default_endpoint, **values)
+
+
+@bp.route("/favorite/<slug>", methods=["POST"])
+@needs_profile
+def favorite(slug):
+    if not SLUG.match(slug) or library().get(slug) is None:
+        abort(404)
+    now_saved = activity.toggle_favorite(current_user, slug)
+    flash("Saved to your favourites." if now_saved else "Removed from your favourites.", "success")
+    return redirect(_back_target("meals.recipe", slug=slug))
+
+
+def _recipe_cards(slugs, profile):
+    cards = []
+    for slug in slugs:
+        recipe = library().get(slug)
+        if recipe is None:
+            continue
+        evaluation = evaluate_recipe(recipe, profile)
+        cards.append({"recipe": recipe, "usable": evaluation.usable,
+                      "status": evaluation.status if evaluation.usable else "blocked"})
+    return cards
+
+
+@bp.route("/favorites")
+@needs_profile
+def favorites():
+    profile = load_profile(current_user)
+    return render_template("meals/saved.html", active_page="meals", mode="favorites",
+                           cards=_recipe_cards(activity.favorite_slugs(current_user), profile),
+                           cuisine_labels=CUISINE_LABELS)
+
+
+@bp.route("/history")
+@needs_profile
+def history():
+    profile = load_profile(current_user)
+    return render_template("meals/saved.html", active_page="meals", mode="history",
+                           cards=_recipe_cards(activity.recent_slugs(current_user, 50), profile),
+                           cuisine_labels=CUISINE_LABELS)
+
+
+@bp.route("/history/clear", methods=["POST"])
+@needs_profile
+def clear_history():
+    activity.clear_views(current_user)
+    flash("Your recently viewed list is cleared.", "success")
+    return redirect(url_for("meals.history"))
 
 
 @bp.route("/recipe/<slug>")
@@ -183,6 +279,9 @@ def recipe(slug):
         abort(404)
     profile = load_profile(current_user)
     evaluation = evaluate_recipe(recipe, profile)
+    if evaluation.usable:
+        activity.record_view(current_user, slug)
+    is_favorite = slug in set(activity.favorite_slugs(current_user))
 
     try:
         servings = int(request.args.get("servings", recipe.servings))
@@ -203,7 +302,7 @@ def recipe(slug):
         changes=_describe_changes(evaluation), change_notes=[c.note for c in evaluation.changes],
         lines=lines, steps=render_steps(recipe, evaluation) if evaluation.usable else [],
         servings=servings, cuisine_label=CUISINE_LABELS.get(recipe.cuisine, recipe.cuisine),
-        blocked_reason=_upper_first(evaluation.blocked_reason),
+        blocked_reason=_upper_first(evaluation.blocked_reason), is_favorite=is_favorite,
     )
 
 

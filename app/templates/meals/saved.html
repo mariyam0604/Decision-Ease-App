@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Favourites' if mode == 'favorites' else 'Recently viewed' }} · Decision Ease{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">{% endblock %}
+
+{% block content %}
+<section class="meals-shell page-shell">
+  <a class="back-link" href="{{ url_for('meals.home') }}">← Back to Meals</a>
+  <span class="eyebrow">{{ 'YOUR FAVOURITES' if mode == 'favorites' else 'RECENTLY VIEWED' }}</span>
+  <h1>{{ 'Meals you love' if mode == 'favorites' else 'Meals you looked at' }}</h1>
+
+  {% if not cards %}
+    <div class="empty-state">
+      {% if mode == 'favorites' %}
+        <p>Nothing saved yet. Open any recipe and tap "Save to favourites".</p>
+      {% else %}
+        <p>Nothing here yet. Recipes you open will show up here, so you can find them again.</p>
+      {% endif %}
+      <a class="button button-primary" href="{{ url_for('meals.home') }}">Find a meal</a>
+    </div>
+  {% else %}
+    <ul class="saved-list">
+      {% for c in cards %}
+        <li class="saved-item">
+          <div>
+            <h2><a href="{{ url_for('meals.recipe', slug=c.recipe.slug) }}">{{ c.recipe.title }}</a></h2>
+            <p class="meal-meta">{{ cuisine_labels.get(c.recipe.cuisine, c.recipe.cuisine) }} · {{ c.recipe.total_minutes | duration }}</p>
+            {% if not c.usable %}<p class="badge badge-change">Doesn't suit your dietary needs right now</p>
+            {% elif c.status != 'fine' %}<p class="badge badge-change">Works with a small change</p>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if mode == 'history' %}
+      <form method="post" action="{{ url_for('meals.clear_history') }}" class="again-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="button button-outline button-small">Clear this list</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

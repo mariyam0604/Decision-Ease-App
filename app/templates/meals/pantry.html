@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Cook with what I have · Decision Ease{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">{% endblock %}
+
+{% block content %}
+<section class="meals-shell page-shell">
+  <a class="back-link" href="{{ url_for('meals.home') }}">← Back to Meals</a>
+  <span class="eyebrow">COOK WITH WHAT I HAVE</span>
+  <h1>What's in your kitchen?</h1>
+  <p class="meals-lead">Tick what you have. Salt, oil, sugar and everyday spices are assumed, so they aren't listed. We'll find meals you can make with at most two things missing.</p>
+
+  <form method="post" action="{{ url_for('meals.pick') }}" class="filter-form" id="pantry-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+      <label for="pantry-search">Search ingredients</label>
+      <input id="pantry-search" type="search" autocomplete="off" placeholder="Type to filter, for example chicken" data-pantry-search>
+    </div>
+    <p class="pantry-count" aria-live="polite"><span data-pantry-count>0</span> selected (up to {{ max_pantry }})</p>
+
+    <div class="pantry-grid" data-pantry-list>
+      {% for slug, name in ingredients %}
+        <label class="chip pantry-chip" data-name="{{ name | lower }}"><input type="checkbox" name="have" value="{{ slug }}"><span>{{ name }}</span></label>
+      {% endfor %}
+    </div>
+    <p class="pantry-empty" data-pantry-empty hidden>No ingredient matches that.</p>
+
+    <fieldset class="choice-group">
+      <legend>Which meal? (optional)</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="meal" value="" checked><span>Any</span></label>
+        {% for value, text in meal_options %}<label class="chip"><input type="radio" name="meal" value="{{ value }}"><span>{{ text }}</span></label>{% endfor %}
+      </div>
+    </fieldset>
+    <fieldset class="choice-group">
+      <legend>Time (optional)</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="minutes" value="" checked><span>Any</span></label>
+        {% for value, text in time_options %}<label class="chip"><input type="radio" name="minutes" value="{{ value }}"><span>{{ text }}</span></label>{% endfor %}
+      </div>
+    </fieldset>
+
+    <button type="submit" class="button button-primary button-block">Find meals I can make</button>
+  </form>
+</section>
+<script src="{{ url_for('static', filename='js/pantry.js') }}" defer></script>
+{% endblock %}

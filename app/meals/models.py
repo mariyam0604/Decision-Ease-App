@@ -120,3 +120,35 @@ class DietProfile(db.Model):
 
     user = db.relationship("User", backref=db.backref("diet_profile", uselist=False,
                                                        cascade="all, delete-orphan"))
+
+
+class FavoriteRecipe(db.Model):
+    """A recipe a person has saved. Stored by slug, so it survives recipe updates."""
+
+    __tablename__ = "favorite_recipes"
+    __table_args__ = (db.UniqueConstraint("user_id", "recipe_slug", name="uq_favorite_user_recipe"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    recipe_slug = db.Column(db.String(80), nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False,
+                           default=lambda: datetime.now(timezone.utc))
+
+    user = db.relationship("User", backref=db.backref("favorite_recipes", cascade="all, delete-orphan",
+                                                      lazy="dynamic"))
+
+
+class RecipeView(db.Model):
+    """The last time a person opened a recipe. Used for 'recently viewed' and to avoid repeats."""
+
+    __tablename__ = "recipe_views"
+    __table_args__ = (db.UniqueConstraint("user_id", "recipe_slug", name="uq_view_user_recipe"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    recipe_slug = db.Column(db.String(80), nullable=False)
+    viewed_at = db.Column(db.DateTime(timezone=True), nullable=False,
+                          default=lambda: datetime.now(timezone.utc))
+
+    user = db.relationship("User", backref=db.backref("recipe_views", cascade="all, delete-orphan",
+                                                      lazy="dynamic"))

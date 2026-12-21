@@ -15,6 +15,11 @@
       <a class="button button-small button-primary" href="{{ url_for('meals.home') }}">Back to Meals</a>
     </div>
   {% else %}
+    <form method="post" action="{{ url_for('meals.favorite', slug=recipe.slug) }}" class="fav-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('meals.recipe', slug=recipe.slug, servings=servings) }}">
+      <button type="submit" class="button button-outline button-small" aria-pressed="{{ 'true' if is_favorite else 'false' }}">{{ '★ Saved. Tap to remove' if is_favorite else '☆ Save to favourites' }}</button>
+    </form>
     <ul class="meta-row">
       <li><strong>{{ recipe.total_minutes | duration }}</strong> in total{% if recipe.wait_minutes %} (includes {{ recipe.wait_minutes | duration }} waiting){% endif %}</li>
       <li>{{ ['Not spicy', 'Mild', 'Medium spicy', 'Hot'][recipe.spice] }}</li>

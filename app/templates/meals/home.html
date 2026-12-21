@@ -52,6 +52,12 @@
     <button type="submit" class="button button-primary button-block">Find my meal</button>
   </form>
 
+  <nav class="meals-links" aria-label="More ways to use Meals">
+    <a class="button button-outline" href="{{ url_for('meals.pantry') }}">🥕 Cook with what I have</a>
+    <a class="button button-outline" href="{{ url_for('meals.favorites') }}">★ My favourites</a>
+    <a class="button button-outline" href="{{ url_for('meals.history') }}">🕘 Recently viewed</a>
+  </nav>
+
   <p class="meals-foot">
     {% if profile_state == 'ok' %}Your dietary needs are saved. <a href="{{ url_for('meals.profile') }}">Change them</a>{% endif %}
   </p>
