@@ -201,35 +201,35 @@ def heads_up(tasks, today: date, exclude=(), limit: int = 3) -> list:
 # ------------------------------------------------------------ the words ----
 _CHEER = {
     "tired": [
-        "You're tired, and starting anyway is the hard part. It doesn't have to be perfect, it just has to begin.",
-        "Tired is real. A little effort now saves you a stressful tomorrow.",
-        "Low energy doesn't mean you can't start. Go slow and steady.",
+        "Go slowly. Finished is better than perfect.",
+        "A little effort now means a calmer tomorrow.",
+        "You don't need much energy to make a start.",
     ],
     "stressed": [
-        "It feels heavy because it matters to you. One tiny step makes it lighter.",
-        "Take a breath. You only have to do the next small piece, not the whole thing.",
-        "You've handled hard things before. One small step, then see how you feel.",
+        "Take one deep breath, then do just the next small piece.",
+        "It feels big, but it's only one step at a time.",
+        "You've handled hard things before, and you can handle this.",
     ],
     "low": [
-        "Be gentle with yourself today. A small start is still a win.",
-        "On a low day, even starting counts. If it truly can't be done today, it's okay to ask for more time.",
-        "You don't have to feel ready. A few minutes is enough for now.",
+        "Be gentle with yourself. A small start still counts.",
+        "You don't have to feel ready. A few minutes is enough.",
+        "If it really can't be done today, it's okay to ask for more time.",
     ],
     "lazy": [
-        "Future you will be grateful. Give it five minutes, and you're allowed to stop after that if you really want.",
-        "The couch will still be there in ten minutes. Start with a tiny bit first.",
-        "You don't have to want to. You only have to begin.",
+        "Future you will be glad you did this now.",
+        "You don't have to want to do it. You only have to start.",
+        "The couch will still be there in ten minutes.",
     ],
     "happy": [
-        "You're in a good mood, which is a great time to get this done.",
-        "Good mood, good momentum. Spend a little of it here.",
+        "You're in a good mood, so this is a great time to get it done.",
+        "Good mood, good momentum. Use a little of it here.",
     ],
     "celebrating": [
-        "Finish this one and the celebrating gets even sweeter.",
-        "Ride the high: a quick win now, then enjoy the rest of your day.",
+        "Finish this and the celebrating gets even sweeter.",
+        "A quick win now, then enjoy the rest of your day.",
     ],
     "energetic": [
-        "You've got energy, so let's put it to work on this one.",
+        "You've got energy, so put it to work on this one.",
         "Perfect timing. Tackle it while you feel strong.",
     ],
     None: [
@@ -238,30 +238,30 @@ _CHEER = {
     ],
 }
 _STEP = {
-    "gentle": "If the whole thing feels too big, do just the first 10 minutes and see how it goes.",
+    "gentle": "Start with just 10 minutes. You can stop after that if you need to.",
     "go": "Set a timer for 25 minutes and see how far you get.",
 }
 
 
 def _fact(task: TaskInfo, today: date) -> str:
+    """One short plain sentence: when it is due and how much it matters."""
     d = days_left(task, today)
-    big = task.importance == 3
+    how = {3: ", and it's really important.", 2: ", and it's important."}.get(task.importance, ".")
     if d is not None and d < 0:
-        late = "It's late now, but it's not too late to deal with it"
-        return f"{late}, and it matters." if task.importance >= 2 else f"{late}."
+        return "This is late, but it's not too late" + (how if how != "." else ".")
     if d == 0:
-        return "This is due today" + (" and it's really important." if big else " and it matters." if task.importance == 2 else ".")
+        return "Due today" + how
     if d == 1:
-        return "This is due tomorrow" + (" and it's really important." if big else " and it matters." if task.importance == 2 else ".")
+        return "Due tomorrow" + how
     if d is not None and d <= URGENT_DAYS:
-        return f"This is due in {d} days" + (" and it's really important." if big else ".")
-    if d is not None and big:
-        return f"This is really important, and it's due in {d} days."
-    return "This is really important to you."
+        return f"Due in {d} days" + how
+    if d is not None:
+        return f"Due in {d} days, and it's really important."
+    return "This one is really important to you."
 
 
 def encouragement(task: TaskInfo, today: date, mood=None, pressing: bool = False, minutes=None) -> dict:
-    """What to say about a task that matters: the plain fact, a kind push, and a small first step.
+    """What to say about a task that matters: the plain fact, one kind line, and a small first step.
     Chosen with a seed from the task and the day, so it doesn't change on every refresh."""
     rng = random.Random(f"{task.id}-{today.isoformat()}-{mood}")
     key = mood if mood in _CHEER else None

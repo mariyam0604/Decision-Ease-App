@@ -85,7 +85,7 @@ def test_the_pressing_rules():
 def test_pressing_tasks_come_with_a_kind_message_and_a_small_first_step():
     s = first([t(1, 3, 0)], mood="tired")
     assert s.pressing and s.message
-    assert "due today" in s.message["fact"] and "really important" in s.message["fact"]
+    assert "due today" in s.message["fact"].lower() and "really important" in s.message["fact"]
     assert s.message["cheer"] and "10 minutes" in s.message["step"]
     energetic = first([t(1, 3, 0)], mood="energetic")
     assert "25 minutes" in energetic.message["step"]
@@ -119,6 +119,15 @@ def test_old_tasks_slowly_rise():
     assert first([new, old]).task.id == 1
 
 
+def test_the_message_is_short_and_does_not_repeat_itself():
+    for mood in (*engine.MOODS, None):
+        for tid in range(20):
+            msg = engine.encouragement(t(tid, 2, 1), TODAY, mood, True)
+            assert msg["fact"].count(".") == 1 and len(msg["fact"]) < 60
+            assert "anyway" not in " ".join([msg["fact"], msg["cheer"], msg["step"]])
+            assert not any(w in msg["cheer"].lower() for w in ("you're tired", "you are tired"))
+
+
 def test_messages_are_stable_during_a_day_and_never_shame():
     a = engine.encouragement(t(1, 3, 0), TODAY, "lazy", True)
     b = engine.encouragement(t(1, 3, 0), TODAY, "lazy", True)
@@ -139,7 +148,7 @@ def test_done_message_is_different_for_tasks_that_mattered():
 def test_late_tasks_are_described_kindly_and_clearly():
     assert engine.when_text(-1) == "1 day late" and engine.when_text(-5) == "5 days late"
     assert engine.when_text(0) == "due today" and engine.when_text(1) == "due tomorrow"
-    assert "late now" in engine._fact(t(1, 3, -2), TODAY)
+    assert "late" in engine._fact(t(1, 3, -2), TODAY)
 
 
 # ------------------------------------------------------------- calendar ----

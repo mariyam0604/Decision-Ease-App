@@ -10,10 +10,11 @@
 {% macro nudge(c) %}
 {% if c.message %}
 <div class="nudge {{ 'nudge-pressing' if c.pressing }}">
-  <p class="nudge-title">{{ "This one can't wait" if c.pressing else 'Worth a gentle push' }}</p>
-  <p>{{ c.message.fact }}</p>
-  {% if c.pressing and mood_label %}<p>We know you're feeling {{ mood_label[1] | lower }}, so we picked it anyway. {{ c.message.cheer }}</p>
-  {% else %}<p>{{ c.message.cheer }}</p>{% endif %}
+  <p class="nudge-title">{{ 'Do this one first' if c.pressing else 'Worth doing soon' }}</p>
+  <p class="nudge-fact">{{ c.message.fact }}</p>
+  {% if c.pressing and mood_label %}<p>You said you're feeling {{ mood_label[1] | lower }}. The deadline is close, so this one comes before everything else.</p>
+  {% elif c.pressing %}<p>The deadline is close, so this one comes before everything else.</p>{% endif %}
+  <p>{{ c.message.cheer }}</p>
   <p class="nudge-step">{{ c.message.step }}</p>
 </div>
 {% endif %}

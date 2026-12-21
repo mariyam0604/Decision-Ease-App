@@ -106,7 +106,7 @@ def test_pick_shows_the_pressing_task_even_when_tired(me):
     page = me.post("/tasks/pick", data={"mood": "tired", "minutes": "15"}).get_data(as_text=True)
     main = page.split('task-card-main')[1]
     assert "Hand in the report" in main.split("If not that one")[0]
-    assert "This one can&#39;t wait" in page and "feeling tired" in page and "due tomorrow" in page
+    assert "Do this one first" in page and "feeling tired" in page and "Due tomorrow, and it&#39;s really important." in page
 
 
 def test_pick_follows_mood_when_nothing_is_pressing(me):

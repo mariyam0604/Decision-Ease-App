@@ -34,6 +34,7 @@
 .nudge-title { font: 800 13px "Manrope", sans-serif; letter-spacing: .4px; text-transform: uppercase; color: var(--accent-deep); }
 .nudge-pressing { background: #FFF6E5; border-left-color: #D9822B; }
 .nudge-pressing .nudge-title { color: #8A4B0E; }
+.nudge-fact { font-weight: 700; font-size: 16px; }
 .nudge-step { font-weight: 600; }
 
 /* Needs-you-soon strip */
