@@ -15,7 +15,7 @@ ROLES = {"core", "flexible", "optional"}
 CUISINES = {"pakistani", "indian", "middle-eastern", "western", "italian", "chinese", "japanese",
             "korean", "thai", "mexican", "mediterranean", "french"}
 RAW_MEAT = {"chicken-bone-in", "chicken-thigh", "chicken-breast", "chicken-mince", "beef-mince",
-            "pork-mince"}
+            "pork-mince", "lamb-chunks", "lamb-mince"}
 TOKEN = re.compile(r"\[\[([a-z0-9-]+)\]\]")
 
 
@@ -39,11 +39,13 @@ def parse_ingredients(text: str = CATALOGUE) -> list:
 
 def load_recipes() -> list:
     from .data import (recipes_americas, recipes_asia, recipes_batch2_a, recipes_batch2_b, recipes_europe,
-                       recipes_middle_east_west, recipes_south_asia, recipes_batch3_a, recipes_batch3_b, recipes_batch3_c, recipes_batch3_d)
+                       recipes_middle_east_west, recipes_south_asia, recipes_batch3_a, recipes_batch3_b, recipes_batch3_c, recipes_batch3_d,
+                       recipes_batch4_a, recipes_batch4_b, recipes_batch4_c, recipes_batch4_d)
     out = []
     for module in (recipes_south_asia, recipes_middle_east_west, recipes_europe, recipes_asia,
                    recipes_americas, recipes_batch2_a, recipes_batch2_b, recipes_batch3_a, recipes_batch3_b,
-                   recipes_batch3_c, recipes_batch3_d):
+                   recipes_batch3_c, recipes_batch3_d, recipes_batch4_a, recipes_batch4_b,
+                   recipes_batch4_c, recipes_batch4_d):
         out.extend(module.RECIPES)
     return out
 

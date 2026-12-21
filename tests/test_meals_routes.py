@@ -177,8 +177,24 @@ def test_time_stretches_only_by_half_and_exact_fits_come_first(user_client):
 
 
 def test_few_matches_offer_broaden_buttons_instead_of_swapping(user_client):
+    from app.meals.routes import TIME_STRETCH
     set_profile(user_client)
-    meal, minutes, cuisine, _ = find_combo(0, 2)
+    recipes = library().recipes()
+    found = None
+    for meal in MEAL_TYPES:
+        for minutes in (15, 30, 60):
+            for cuisine in sorted(seed.CUISINES):
+                n = sum(1 for r in recipes if meal in r.meal_types and r.cuisine == cuisine
+                        and r.total_minutes <= TIME_STRETCH[minutes])
+                if 1 <= n <= 2:
+                    found = (meal, minutes, cuisine)
+                    break
+            if found:
+                break
+        if found:
+            break
+    assert found, "no thin combination in the library"
+    meal, minutes, cuisine = found
     r = pick(user_client, meal=meal, minutes=str(minutes), cuisine=cuisine)
     page = r.get_data(as_text=True)
     assert len(shown_slugs(r)) < 3

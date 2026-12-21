@@ -206,4 +206,17 @@ gruyere|gruyere or emmental|dairy|check|milk||Traditional Swiss cheeses are set 
 turkey-ham|turkey ham|meat|halal||
 ice-cream|vanilla ice cream|dairy|check|milk,egg||Some ice cream contains gelatin or alcohol-based flavouring. Look for a halal-certified one.
 gochujang|gochujang (Korean chili paste)|plant|check|soy,gluten||Some gochujang contains a little alcohol. Look for a halal-certified brand.
+# --- added in batch 4 ---
+vermicelli|vermicelli|plant|halal|gluten||
+lamb-chunks|lamb or mutton pieces|meat|halal||
+lamb-mince|lamb mince|meat|halal||
+ajwain|carom seeds (ajwain)|plant|halal||
+tomato-paste|tomato paste|plant|halal||
+rose-water|rose water|plant|halal|||Choose a food-grade rose water. Some products contain alcohol, so check the label.
+puffed-rice|puffed rice|plant|halal||
+baked-beans-canned|canned baked beans|plant|halal||
+jam|fruit jam|plant|halal||
+salmon-fillet|salmon fillets|fish|halal|fish||
+red-curry-paste|red curry paste|shellfish|check|shellfish||Most brands contain shrimp paste. Shellfish is regarded differently by different schools of Islamic law.
+red-curry-paste-vegan|shrimp-free red curry paste|plant|halal|||Read the label: some brands are not shrimp-free.
 """
