@@ -60,12 +60,14 @@ def create_app(config_object=None):
     from .auth import bp as auth_bp
     from .main import bp as main_bp
     from .meals import models as _meal_models  # noqa: F401  (registers the tables)
+    from .meals import library as meal_library
     from .meals.cli import meals_cli
     from .meals.routes import bp as meals_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(meals_bp)
+    meal_library.init_app(app)
     app.cli.add_command(meals_cli)
 
     register_error_handlers(app)

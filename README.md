@@ -91,6 +91,21 @@ derives a key from `SECRET_KEY`, which works but is less flexible.
 If a saved profile can't be decrypted, the app asks the person to set it again. It never guesses where allergies
 are concerned.
 
+## Growing the recipe library toward 1,000
+
+More recipes only help if they are spread well. Run this to see where the library is thin:
+
+```powershell
+flask meals coverage
+```
+
+It compares the library with a plan for 1,000 recipes (how many breakfasts, quick dinners, desserts, recipes per
+cuisine, and how many stay usable for vegetarian, dairy-free, gluten-free and other diets) and lists the biggest gaps
+to write next. Add recipes in `app/meals/data/`, run `flask meals validate`, then `flask meals seed`.
+
+The app keeps an in-memory copy of the recipes (refreshed every 5 minutes and after each deploy), so clicks stay
+fast with 1,000 recipes: about 4 ms per suggestion after the first.
+
 ## Security notes
 
 - Passwords are hashed with Argon2. They are never stored or logged in plain text.

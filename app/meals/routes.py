@@ -4,12 +4,11 @@ from functools import wraps
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
-from sqlalchemy.orm import joinedload, selectinload
 
 from ..auth.routes import _is_safe_next
+from .library import library
 from .engine import (ALLERGEN_LABELS, ALLERGENS, MEAL_TYPES, MOODS, Filters, Profile, evaluate_recipe,
                      format_amount, render_steps, suggest)
-from .models import Recipe, RecipeIngredient, Substitution
 from .profile import (ProfileMissing, ProfileUnreadable, load_profile, profile_data, save_profile)
 
 bp = Blueprint("meals", __name__, url_prefix="/meals")
@@ -27,6 +26,7 @@ CUISINE_LABELS = {
     "french": "French",
 }
 SLUG = re.compile(r"^[a-z0-9-]{1,80}$")
+MAX_SEEN = 300  # how many already-shown recipes the page remembers (about 6 KB)
 
 
 @bp.app_template_filter("duration")
@@ -58,15 +58,6 @@ def needs_profile(view):
     return wrapper
 
 
-def _recipe_query():
-    return Recipe.query.options(
-        selectinload(Recipe.ingredients).options(
-            joinedload(RecipeIngredient.ingredient),
-            selectinload(RecipeIngredient.substitutions).joinedload(Substitution.substitute),
-        )
-    )
-
-
 def _filters_from_form(form) -> Filters:
     meal = form.get("meal", "")
     mood = form.get("mood", "")
@@ -84,7 +75,7 @@ def _filters_from_form(form) -> Filters:
 
 
 def _seen_from_form(form) -> list:
-    return [s for s in form.get("seen", "").split(",") if SLUG.match(s)][:60]
+    return [s for s in form.get("seen", "").split(",") if SLUG.match(s)][:MAX_SEEN]
 
 
 def _relaxed_levels(filters: Filters) -> list:
@@ -172,7 +163,7 @@ def pick():
     seen = _seen_from_form(request.form)
     profile = load_profile(current_user)
 
-    all_recipes = _recipe_query().all()
+    all_recipes = library().recipes()
     candidates = [r for r in all_recipes if r.slug not in seen]
     suggestions = suggest_with_fallback(candidates, profile, filters, count=3)
     shown = seen + [s.recipe.slug for s in suggestions]
@@ -186,7 +177,7 @@ def pick():
     } for s in suggestions]
     exact = sum(1 for c in cards if not c["close"])
     return render_template(
-        "meals/result.html", active_page="meals", cards=cards, filters=filters, seen=",".join(shown[-60:]),
+        "meals/result.html", active_page="meals", cards=cards, filters=filters, seen=",".join(shown[-MAX_SEEN:]),
         cuisine_labels=CUISINE_LABELS, exact=exact, library_empty=not all_recipes,
         mood_label=MOOD_LABELS.get(filters.mood), cuisine_label=CUISINE_LABELS.get(filters.cuisine),
         ran_out=bool(seen) and not cards,
@@ -198,7 +189,9 @@ def pick():
 def recipe(slug):
     if not SLUG.match(slug):
         abort(404)
-    recipe = _recipe_query().filter_by(slug=slug, is_active=True).first_or_404()
+    recipe = library().get(slug)
+    if recipe is None:
+        abort(404)
     profile = load_profile(current_user)
     evaluation = evaluate_recipe(recipe, profile)
 

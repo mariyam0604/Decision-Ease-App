@@ -38,10 +38,11 @@ def parse_ingredients(text: str = CATALOGUE) -> list:
 
 
 def load_recipes() -> list:
-    from .data import recipes_americas, recipes_asia, recipes_europe, recipes_middle_east_west, recipes_south_asia
+    from .data import (recipes_americas, recipes_asia, recipes_batch2_a, recipes_batch2_b, recipes_europe,
+                       recipes_middle_east_west, recipes_south_asia)
     out = []
     for module in (recipes_south_asia, recipes_middle_east_west, recipes_europe, recipes_asia,
-                   recipes_americas):
+                   recipes_americas, recipes_batch2_a, recipes_batch2_b):
         out.extend(module.RECIPES)
     return out
 
@@ -218,4 +219,9 @@ def seed_database() -> dict:
                     note=sub["note"], minor=sub["minor"], position=spos))
             recipe.ingredients.append(ri)
     db.session.commit()
+    try:
+        from flask import current_app
+        current_app.extensions["meal_library"].clear()
+    except (RuntimeError, KeyError):
+        pass
     return {"ingredients": len(ingredients), "recipes": len(recipes), "added": added, "updated": updated}

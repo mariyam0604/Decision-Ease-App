@@ -22,17 +22,18 @@ def test_the_recipe_data_has_no_mistakes():
     assert seed.validate(seed.parse_ingredients(), seed.load_recipes()) == []
 
 
-def test_there_are_fifty_recipes_across_the_planned_cuisines(loaded):
-    assert len(loaded["recipes"]) == 50
-    cuisines = {r.cuisine for r in loaded["recipes"]}
-    assert {"pakistani", "indian", "thai", "italian", "chinese", "japanese", "korean", "mexican"} <= cuisines
+def test_library_loads_every_recipe_and_covers_all_cuisines(loaded):
+    expected = len(seed.load_recipes())
+    assert len(loaded["recipes"]) == expected >= 90
+    assert {r.cuisine for r in loaded["recipes"]} == seed.CUISINES - {"japanese", "korean"} | {"japanese", "korean"}
 
 
 def test_seeding_twice_changes_nothing(app):
+    total = len(seed.load_recipes())
     first = seed.seed_database()
     second = seed.seed_database()
-    assert first["added"] == 50 and second["added"] == 0 and second["updated"] == 0
-    assert Recipe.query.count() == 50
+    assert first["added"] == total and second["added"] == 0 and second["updated"] == 0
+    assert Recipe.query.count() == total
 
 
 def test_changed_recipe_data_is_updated_not_duplicated(app, monkeypatch):
@@ -42,7 +43,7 @@ def test_changed_recipe_data_is_updated_not_duplicated(app, monkeypatch):
     edited[0] = dict(edited[0], title="Renamed on purpose")
     monkeypatch.setattr(seed, "load_recipes", lambda: edited)
     result = seed.seed_database()
-    assert result["updated"] == 1 and Recipe.query.count() == 50
+    assert result["updated"] == 1 and Recipe.query.count() == len(original)
     assert Recipe.query.filter_by(slug=edited[0]["slug"]).one().title == "Renamed on purpose"
 
 
@@ -96,13 +97,12 @@ def test_steps_always_render_cleanly(loaded):
 
 
 def test_enough_recipes_survive_for_common_diets(loaded):
-    def usable(profile):
-        return sum(1 for r in loaded["recipes"] if evaluate_recipe(r, profile).usable)
-    assert usable(Profile(halal=True)) >= 48
-    assert usable(Profile(vegetarian=True)) >= 25
-    assert usable(Profile(allergies=frozenset({"peanut"}))) >= 48
-    assert usable(Profile(allergies=frozenset({"gluten"}))) >= 38
-    assert usable(Profile(allergies=frozenset({"milk"}))) >= 38
+    """The library must stay usable for people with common dietary needs (see coverage.py)."""
+    from app.meals.coverage import DIET_MIN_SHARE
+    total = len(loaded["recipes"])
+    for name, profile, minimum in DIET_MIN_SHARE:
+        usable = sum(1 for r in loaded["recipes"] if evaluate_recipe(r, profile).usable)
+        assert usable / total >= minimum, (name, usable, total)
 
 
 def test_pad_kra_pao_is_the_showcase_for_halal_swaps(loaded):

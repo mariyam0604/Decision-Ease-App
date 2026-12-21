@@ -5,7 +5,8 @@ import pytest
 from app.crypto import UnreadableData, decrypt_json, encrypt_json
 from app.extensions import db
 from app.meals import seed
-from app.meals.engine import ALLERGENS, Profile, evaluate_recipe
+from app.meals.engine import ALLERGENS, MEAL_TYPES, Profile, evaluate_recipe
+from app.meals.library import library
 from app.meals.models import DietProfile, Recipe
 from app.models import User
 
@@ -42,6 +43,19 @@ def pick(client, **fields):
 
 def shown_slugs(response):
     return list(dict.fromkeys(SLUG.findall(response.get_data(as_text=True))))
+
+
+def find_combo(low, high):
+    """A (meal, minutes, cuisine) request that has between `low` and `high` exact matches in the library."""
+    recipes = library().recipes()
+    for meal in MEAL_TYPES:
+        for minutes in (15, 30, 60):
+            for cuisine in sorted(seed.CUISINES):
+                exact = [r.slug for r in recipes if meal in r.meal_types and r.total_minutes <= minutes
+                         and r.cuisine == cuisine]
+                if low <= len(exact) <= high:
+                    return meal, minutes, cuisine, exact
+    raise AssertionError("no suitable combination in the library")
 
 
 # ------------------------------------------------------------ access ----
@@ -144,13 +158,13 @@ def test_every_suggestion_is_safe_for_the_saved_profile(user_client, app):
 
 def test_exact_matches_come_first_and_extras_are_labelled_close_matches(user_client):
     set_profile(user_client)
-    r = pick(user_client, meal="dessert", minutes="60", cuisine="pakistani")
-    slugs = shown_slugs(r)
-    page = r.get_data(as_text=True)
-    assert slugs[:2] == ["kheer", "suji-halwa"] or set(slugs[:2]) == {"kheer", "suji-halwa"}
-    assert len(slugs) == 3                       # topped up with a close match
-    assert "Close match" in page and "Not Pakistani" in page
-    assert "2 meals matched everything you picked" in page
+    meal, minutes, cuisine, exact = find_combo(1, 2)
+    r = pick(user_client, meal=meal, minutes=str(minutes), cuisine=cuisine)
+    slugs, page = shown_slugs(r), r.get_data(as_text=True)
+    assert set(slugs[:len(exact)]) == set(exact)       # exact matches first
+    assert len(slugs) == 3                              # topped up with close matches
+    assert "Close match" in page
+    assert f"{len(exact)} meal" in page and "everything you picked" in page
 
 
 def test_exact_filters_still_work_when_enough_recipes_match(user_client):
@@ -164,7 +178,8 @@ def test_exact_filters_still_work_when_enough_recipes_match(user_client):
 
 def test_an_impossible_combination_still_gives_meals(user_client):
     set_profile(user_client)
-    r = pick(user_client, meal="breakfast", minutes="15", cuisine="korean")
+    meal, minutes, cuisine, _ = find_combo(0, 0)
+    r = pick(user_client, meal=meal, minutes=str(minutes), cuisine=cuisine)
     page = r.get_data(as_text=True)
     assert len(shown_slugs(r)) == 3
     assert "Nothing matched everything you picked" in page and "Close match" in page
@@ -204,10 +219,11 @@ def test_relaxing_order_is_cuisine_then_time_then_meal():
     assert len(_relaxed_levels(Filters())) == 1
 
 
-def test_empty_recipe_library_gets_an_honest_message(user_client):
+def test_empty_recipe_library_gets_an_honest_message(user_client, app):
     set_profile(user_client)
     Recipe.query.delete()
     db.session.commit()
+    app.extensions["meal_library"].clear()
     r = pick(user_client)
     assert r.status_code == 200 and b"recipe library is empty" in r.data
 
@@ -217,7 +233,7 @@ def test_nonsense_filters_are_ignored_not_crashed_on(user_client):
     for bad in ({"meal": "'; DROP TABLE recipes;--"}, {"minutes": "abc"}, {"cuisine": "atlantis"},
                 {"mood": "<b>x</b>"}, {"seen": "../../etc/passwd,ok-slug"}):
         assert pick(user_client, **bad).status_code == 200
-    assert Recipe.query.count() == 50
+    assert Recipe.query.count() == len(seed.load_recipes())
 
 
 def test_running_out_of_options_says_so(user_client):

@@ -149,4 +149,29 @@ cardamom-pods|green cardamom pods|plant|halal||
 cloves-whole|whole cloves|plant|halal||
 bay-leaf|bay leaves|plant|halal||
 kasuri-methi|dried fenugreek leaves (kasuri methi)|plant|halal||
+# --- added in batch 2 ---
+apple|apples|plant|halal||
+grapes|grapes|plant|halal||
+chaat-masala|chaat masala|plant|halal||
+custard-powder|custard powder|plant|halal|||Some custard powders contain milk solids. Check the label.
+okra|okra|plant|halal||
+mango-pulp|mango pulp|plant|halal||
+gram-flour|gram (chickpea) flour|plant|halal||
+eggplant|eggplants|plant|halal||
+sumac|sumac|plant|halal||
+tuna-canned|canned tuna|fish|halal|fish||
+mayonnaise|mayonnaise|egg|halal|egg||
+macaroni|macaroni|plant|halal|gluten||
+cocoa-powder|cocoa powder|plant|halal||
+berries-frozen|frozen mixed berries|plant|halal||
+granola|granola|plant|halal|gluten,tree_nut||Granola often contains oats and nuts. Check the label.
+fresh-basil|fresh basil|plant|halal||
+mozzarella|mozzarella|dairy|check|milk||Some mozzarella is set with animal rennet. Look for a halal-certified or vegetarian-rennet version.
+cabbage|cabbage|plant|halal||
+sweetcorn-canned|canned sweetcorn|plant|halal||
+miso-paste|miso paste|plant|check|soy,gluten||Some miso contains a little alcohol. Look for a halal-certified brand. Gluten is flagged to be safe, because some miso is made with barley.
+udon-noodles|udon noodles|plant|halal|gluten||
+kimchi|kimchi|fish|check|fish,shellfish||Kimchi is usually made with fish sauce or shrimp and sometimes other seasonings. Check the label for alcohol and animal ingredients.
+black-beans-canned|canned black beans|plant|halal||
+leek|leeks|plant|halal||
 """

@@ -5,6 +5,8 @@ from flask.cli import AppGroup
 from ..extensions import db
 from .engine import (ALLERGENS, MEAL_TYPES, MOODS, Filters, Profile, evaluate_recipe, format_amount,
                      render_steps, suggest)
+from .coverage import analyse, render
+from .library import library
 from .models import Recipe
 from .seed import load_recipes, parse_ingredients, seed_database, validate
 
@@ -104,3 +106,9 @@ def show_cmd(slug, halal, vegetarian, allergy, strict):
     click.echo("\nMethod:")
     for n, step in enumerate(render_steps(recipe, ev), 1):
         click.echo(f"  {n}. {step['text']}")
+
+
+@meals_cli.command("coverage")
+def coverage_cmd():
+    """Show where the recipe library is thin, compared with a plan for 1,000 recipes."""
+    click.echo(render(analyse(library().recipes())))
