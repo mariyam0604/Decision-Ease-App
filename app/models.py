@@ -23,10 +23,26 @@ class User(UserMixin, db.Model):
     display_name = db.Column(db.String(60), nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+    email_verified_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    # Bumped whenever the password changes. Login sessions carry it, so changing or resetting the
+    # password signs out every other device (and anyone who had stolen a session).
+    auth_version = db.Column(db.Integer, nullable=False, default=0, server_default="0")
+
+    @property
+    def email_verified(self) -> bool:
+        return self.email_verified_at is not None
+
+    def get_id(self) -> str:
+        return f"{self.id}:{self.auth_version}"
 
     # ---- passwords: hashed with Argon2, never stored or logged in plain text ----
     def set_password(self, password: str) -> None:
         self.password_hash = _hasher.hash(password)
+
+    def change_password(self, password: str) -> None:
+        """Set a new password and end every other login session."""
+        self.set_password(password)
+        self.auth_version = (self.auth_version or 0) + 1
 
     def check_password(self, password: str) -> bool:
         try:
@@ -72,6 +88,7 @@ class User(UserMixin, db.Model):
             "email": self.email,
             "display_name": self.display_name,
             "created_at": self.created_at.isoformat() if self.created_at else None,
+            "email_verified": self.email_verified,
             "dietary_needs": diet,
             "favourite_recipes": [f.recipe_slug for f in self.favorite_recipes],
             "recently_viewed_recipes": [v.recipe_slug for v in
@@ -82,7 +99,14 @@ class User(UserMixin, db.Model):
 
 @login_manager.user_loader
 def load_user(user_id: str):
+    # Session ids look like "12:3" (user 12, auth version 3). Sessions from before this existed are
+    # just "12", which counts as version 0.
+    raw_id, _, raw_version = str(user_id).partition(":")
     try:
-        return db.session.get(User, int(user_id))
+        user = db.session.get(User, int(raw_id))
+        version = int(raw_version) if raw_version else 0
     except (TypeError, ValueError):
         return None
+    if user is None or (user.auth_version or 0) != version:
+        return None
+    return user

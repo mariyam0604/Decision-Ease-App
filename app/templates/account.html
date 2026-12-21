@@ -7,9 +7,19 @@
     <h1>Your account</h1>
     <dl class="account-details">
       <dt>Name</dt><dd>{{ current_user.display_name }}</dd>
-      <dt>Email</dt><dd>{{ current_user.email }}</dd>
+      <dt>Email</dt><dd>{{ current_user.email }}{% if email_features_on %} <span class="tag-verified {{ 'ok' if current_user.email_verified }}">{{ 'Confirmed' if current_user.email_verified else 'Not confirmed yet' }}</span>{% endif %}</dd>
       <dt>Joined</dt><dd>{{ current_user.created_at.strftime('%d %B %Y') }}</dd>
     </dl>
+
+    <h2>Change your password</h2>
+    <p>Changing it logs you out of your other devices.</p>
+    <form method="post" action="{{ url_for('auth.change_password') }}" novalidate>
+      {{ password_form.hidden_tag() }}
+      {{ field(password_form.current, autocomplete="current-password") }}
+      {{ field(password_form.password, autocomplete="new-password", hint="At least 10 characters, mixing letters with numbers or symbols.") }}
+      {{ field(password_form.confirm, autocomplete="new-password") }}
+      <button type="submit" class="button button-outline">Change password</button>
+    </form>
 
     <h2>Your data</h2>
     <p>You can download everything we store about you at any time.</p>

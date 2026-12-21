@@ -6,7 +6,7 @@ from flask_talisman import Talisman
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import get_config
-from . import crypto
+from . import crypto, mailer
 from .extensions import csrf, db, limiter, login_manager, migrate
 
 CSP = {
@@ -41,6 +41,7 @@ def create_app(config_object=None):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     crypto.init_app(app)
+    mailer.init_app(app)
     db.init_app(app)
     migrate.init_app(app, db)
     csrf.init_app(app)

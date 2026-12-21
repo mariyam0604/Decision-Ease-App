@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "auth/_field.html" import field %}
+{% block title %}Choose a new password · Decision Ease{% endblock %}
+{% block content %}
+<section class="auth-shell page-shell">
+  <div class="auth-card">
+    <h1>Choose a new password</h1>
+    <p class="auth-lead">Pick something you haven't used anywhere else. You'll be logged out on your other devices.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.password, autocomplete="new-password", hint="At least 10 characters, mixing letters with numbers or symbols.") }}
+      {{ field(form.confirm, autocomplete="new-password") }}
+      <button type="submit" class="button button-primary button-block">Save new password</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

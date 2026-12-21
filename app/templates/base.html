@@ -56,6 +56,16 @@
     {% endif %}
   {% endwith %}
 
+  {% if email_features_on and current_user.is_authenticated and not current_user.email_verified %}
+    <div class="page-shell"><div class="verify-banner" role="status">
+      <span>Please confirm your email so you can always get back in. We sent you a link.</span>
+      <form method="post" action="{{ url_for('auth.resend_verification') }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="button button-small button-outline">Send it again</button>
+      </form>
+    </div></div>
+  {% endif %}
+
   <main>
     {% block content %}{% endblock %}
   </main>

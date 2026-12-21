@@ -155,3 +155,29 @@ wsgi.py              entry point used by the server
 - **Calendar:** each task with a date can be downloaded as an `.ics` file (reminders at 9:00 the day before and on
   the day) or opened in Google Calendar. "Today" uses the browser's time zone, sent in a small cookie by `tasks.js`.
 - Not built yet: push notifications (the free host sleeps, so they need an outside scheduler), recurring tasks.
+
+## Email: password reset and confirmation
+
+- **Forgot password:** the login page links to it. It always answers the same way whether or not the email has an
+  account, so it can't be used to find out who is registered. Reset links work **once** and last **1 hour**.
+- **Changing or resetting a password logs out every other device** (each login carries a version number that the
+  password change bumps).
+- **Email confirmation:** a link is emailed at sign-up (valid 48 hours). Until it's clicked, a banner offers to resend it.
+  The app does not lock anyone out for being unconfirmed. Resetting a password through the emailed link also confirms the address.
+- **Switched off unless configured.** With no `BREVO_API_KEY` and `MAIL_FROM_EMAIL`, none of this shows up and nothing breaks.
+  Locally (`FLASK_ENV=development`) the emails are printed in the terminal.
+- **Why Brevo and not SMTP:** Render's free plan blocks SMTP ports (25, 465, 587), so email goes over HTTPS to Brevo's API.
+- **Links:** built from `APP_BASE_URL` (or Render's own hostname), never from the request, so a forged Host header can't
+  point a reset link somewhere else.
+
+### Set it up
+
+1. Create a free account at brevo.com. Under *Senders* add the address you want emails to come from and confirm it
+   from the email Brevo sends. (Menu names change, so look for "Senders" in the settings.)
+2. Create an API key (look for *SMTP & API*, then *API keys*). Treat it like a password.
+3. In Render, open your service, **Environment**, and add `BREVO_API_KEY`, `MAIL_FROM_EMAIL` (the verified sender) and
+   `APP_BASE_URL` (your `https://....onrender.com` address, no slash at the end). Render redeploys.
+4. Log in, check for the confirmation email, and try *Forgot your password?* with a test account.
+
+Emails from a free address like Gmail may land in spam. A custom domain verified with Brevo is better when you launch.
+

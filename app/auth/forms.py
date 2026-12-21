@@ -53,3 +53,27 @@ class LoginForm(FlaskForm):
 
 class DeleteAccountForm(FlaskForm):
     password = PasswordField("Confirm with your password", validators=[DataRequired()])
+
+
+NEW_PASSWORD_RULES = [
+    DataRequired(),
+    Length(min=10, max=128, message="Use at least 10 characters."),
+    strong_enough,
+]
+
+
+class ForgotPasswordForm(FlaskForm):
+    email = StringField("Email", validators=[DataRequired(), Length(max=254)])
+
+
+class ResetPasswordForm(FlaskForm):
+    password = PasswordField("New password", validators=NEW_PASSWORD_RULES)
+    confirm = PasswordField("Confirm new password",
+                            validators=[DataRequired(), EqualTo("password", message="Passwords don't match.")])
+
+
+class ChangePasswordForm(FlaskForm):
+    current = PasswordField("Current password", validators=[DataRequired(), Length(max=128)])
+    password = PasswordField("New password", validators=NEW_PASSWORD_RULES)
+    confirm = PasswordField("Confirm new password",
+                            validators=[DataRequired(), EqualTo("password", message="Passwords don't match.")])

@@ -32,6 +32,16 @@ class Config:
     WTF_CSRF_TIME_LIMIT = 3600
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB request limit (for future uploads)
     DATA_ENCRYPTION_KEY = os.environ.get("DATA_ENCRYPTION_KEY", "")
+
+    # Email (password reset and verification). Sent through Brevo's HTTPS API, because Render's free
+    # plan blocks the normal SMTP ports. Without these settings the app still works; it just can't email.
+    BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "").strip()
+    MAIL_FROM_EMAIL = os.environ.get("MAIL_FROM_EMAIL", "").strip()
+    MAIL_FROM_NAME = os.environ.get("MAIL_FROM_NAME", "Decision Ease").strip()
+    MAIL_BACKEND = ""      # "" = choose automatically: brevo, console (development) or none
+    MAIL_ASYNC = True      # send in the background so the page doesn't wait on the email provider
+    # The address links in emails point to. Set it in production so a forged Host header can't redirect them.
+    APP_BASE_URL = os.environ.get("APP_BASE_URL", "").strip().rstrip("/")
     RATELIMIT_STORAGE_URI = "memory://"
     RATELIMIT_HEADERS_ENABLED = True
     FORCE_HTTPS = False
@@ -57,6 +67,8 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
     RATELIMIT_ENABLED = False
+    MAIL_BACKEND = "memory"  # emails are collected in app.extensions["mail_outbox"]
+    MAIL_ASYNC = False
 
 
 def get_config():

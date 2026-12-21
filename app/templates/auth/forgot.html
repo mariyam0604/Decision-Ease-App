@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "auth/_field.html" import field %}
+{% block title %}Forgot password · Decision Ease{% endblock %}
+{% block content %}
+<section class="auth-shell page-shell">
+  <div class="auth-card">
+    <h1>Forgot your password?</h1>
+    {% if sent %}
+      <p class="auth-lead">{{ reply }}</p>
+      <p class="auth-switch"><a href="{{ url_for('auth.login') }}">Back to log in</a></p>
+    {% elif not email_on %}
+      <p class="auth-lead">Password reset by email isn't switched on for this site yet, so we can't send a link.</p>
+      <p class="auth-switch"><a href="{{ url_for('auth.login') }}">Back to log in</a></p>
+    {% else %}
+      <p class="auth-lead">Enter your email and we'll send a link to choose a new one.</p>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.email, autocomplete="email", type="email", inputmode="email") }}
+        <button type="submit" class="button button-primary button-block">Send me a link</button>
+      </form>
+      <p class="auth-switch"><a href="{{ url_for('auth.login') }}">Back to log in</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

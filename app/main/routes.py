@@ -12,7 +12,7 @@ from flask import (
 )
 from flask_login import current_user, login_required, logout_user
 
-from ..auth.forms import DeleteAccountForm
+from ..auth.forms import ChangePasswordForm, DeleteAccountForm
 from ..extensions import db, limiter
 from . import bp
 
@@ -44,7 +44,8 @@ def module(module):
 @bp.route("/account")
 @login_required
 def account():
-    return render_template("account.html", active_page="account", form=DeleteAccountForm())
+    return render_template("account.html", active_page="account", form=DeleteAccountForm(),
+                           password_form=ChangePasswordForm())
 
 
 @bp.route("/account/export")

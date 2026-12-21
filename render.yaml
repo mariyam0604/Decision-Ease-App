@@ -21,3 +21,9 @@ services:
         sync: false             # you paste the Neon connection string in the dashboard
       - key: DATA_ENCRYPTION_KEY
         sync: false             # key that encrypts allergies and diet choices (see README)
+      - key: BREVO_API_KEY
+        sync: false             # email provider key (password reset and email confirmation, see README)
+      - key: MAIL_FROM_EMAIL
+        sync: false             # the sender address you verified with the email provider
+      - key: APP_BASE_URL
+        sync: false             # your site's address, for example https://decision-ease.onrender.com

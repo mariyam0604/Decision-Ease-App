@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Link expired · Decision Ease{% endblock %}
+{% block content %}
+<section class="auth-shell page-shell">
+  <div class="auth-card">
+    <h1>That link doesn't work</h1>
+    <p class="auth-lead">Reset links work once and last 1 hour, so this one has probably been used or has expired.</p>
+    <a class="button button-primary button-block" href="{{ url_for('auth.forgot_password') }}">Get a new link</a>
+  </div>
+</section>
+{% endblock %}
