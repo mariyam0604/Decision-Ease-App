@@ -177,6 +177,7 @@ R("tofu-mince-stirfry", "Spicy tofu with mince", "chinese", ["dinner", "lunch"],
   steps=[
     S("Simmer the [[tofu-firm]] in salted water for 3 minutes, then drain gently.", 3),
     S("Heat the [[vegetable-oil]] in a pan. Cook the [[chicken-mince]] for 5 minutes, breaking it up, until cooked through with no pink left.", only_if="chicken-mince"),
+    S("Heat the [[vegetable-oil]] in a pan.", only_if="!chicken-mince"),
     S("Add the [[garlic]], [[ginger]] and [[chili-flakes]] and stir for 30 seconds. Add the [[soy-sauce]] and [[water]]."),
     S("Slide in the tofu and simmer gently for 4 minutes. Stir in the [[cornflour]] and cook for 1 minute until the sauce thickens.", 5),
     S("Scatter with the [[spring-onion]] and serve with rice."),

@@ -219,4 +219,25 @@ jam|fruit jam|plant|halal||
 salmon-fillet|salmon fillets|fish|halal|fish||
 red-curry-paste|red curry paste|shellfish|check|shellfish||Most brands contain shrimp paste. Shellfish is regarded differently by different schools of Islamic law.
 red-curry-paste-vegan|shrimp-free red curry paste|plant|halal|||Read the label: some brands are not shrimp-free.
+# --- added in batch 5 ---
+chana-dal|chana dal (split chickpeas)|plant|halal||
+moong-dal|split mung beans (moong dal)|plant|halal||
+tamarind-paste|tamarind paste|plant|halal||
+prawns|prawns|shellfish|check|shellfish||Shellfish is regarded differently by different schools of Islamic law. Choose according to your own practice.
+white-fish-fillet|white fish fillets|fish|halal|fish||
+couscous|couscous|plant|halal|gluten||
+harissa-paste|harissa paste|plant|halal||
+pomegranate-molasses|pomegranate molasses|plant|halal||
+phyllo-pastry|phyllo pastry|plant|halal|gluten||
+bok-choy|bok choy|plant|halal||
+maple-syrup|maple syrup|plant|halal||
+cream-cheese|cream cheese|dairy|halal|milk||
+mascarpone|mascarpone|dairy|halal|milk||
+ricotta|ricotta|dairy|check|milk||Ricotta is made from whey, which can come from cheese set with animal rennet. Look for a halal-certified or vegetarian version.
+polenta|polenta (cornmeal)|plant|halal||
+jalapeno|jalapeno|plant|halal||
+ground-nutmeg|ground nutmeg|plant|halal||
+baking-soda|baking soda|plant|halal||
+yeast|dried yeast|plant|halal||
+white-beans-canned|canned white beans|plant|halal||
 """

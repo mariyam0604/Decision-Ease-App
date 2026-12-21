@@ -27,7 +27,7 @@ CUISINE_LABELS = {
     "french": "French",
 }
 SLUG = re.compile(r"^[a-z0-9-]{1,80}$")
-MAX_SEEN = 300  # how many already-shown recipes the page remembers (about 6 KB)
+MAX_SEEN = 1100  # recipes the page remembers having shown (about 30 KB), enough for a 1,000-recipe library
 
 
 @bp.app_template_filter("duration")

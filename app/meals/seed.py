@@ -40,12 +40,16 @@ def parse_ingredients(text: str = CATALOGUE) -> list:
 def load_recipes() -> list:
     from .data import (recipes_americas, recipes_asia, recipes_batch2_a, recipes_batch2_b, recipes_europe,
                        recipes_middle_east_west, recipes_south_asia, recipes_batch3_a, recipes_batch3_b, recipes_batch3_c, recipes_batch3_d,
-                       recipes_batch4_a, recipes_batch4_b, recipes_batch4_c, recipes_batch4_d)
+                       recipes_batch4_a, recipes_batch4_b, recipes_batch4_c, recipes_batch4_d,
+                       recipes_batch5_a, recipes_batch5_b, recipes_batch5_c, recipes_batch5_d,
+                       recipes_batch6_a, recipes_batch6_b, recipes_batch6_c, recipes_batch6_d)
     out = []
     for module in (recipes_south_asia, recipes_middle_east_west, recipes_europe, recipes_asia,
                    recipes_americas, recipes_batch2_a, recipes_batch2_b, recipes_batch3_a, recipes_batch3_b,
                    recipes_batch3_c, recipes_batch3_d, recipes_batch4_a, recipes_batch4_b,
-                   recipes_batch4_c, recipes_batch4_d):
+                   recipes_batch4_c, recipes_batch4_d, recipes_batch5_a, recipes_batch5_b,
+                   recipes_batch5_c, recipes_batch5_d, recipes_batch6_a, recipes_batch6_b,
+                   recipes_batch6_c, recipes_batch6_d):
         out.extend(module.RECIPES)
     return out
 
@@ -149,6 +153,15 @@ def validate(ingredients: list, recipes: list) -> list:
             if optional_here and optional_here != {guard}:
                 bad(f"a step mentions optional {sorted(optional_here)} but depends on '{guard}': "
                     f"each optional ingredient needs its own step, or the step could name a missing ingredient")
+        # A step skipped because an optional ingredient is left out must not be the only place
+        # another ingredient is used, or the dish would silently lose that ingredient.
+        for st in r["steps"]:
+            guard = st["only_if"]
+            if guard and not guard.startswith("!"):
+                for t in set(TOKEN.findall(st["text"])) - {guard}:
+                    elsewhere = any(t in TOKEN.findall(o["text"]) for o in r["steps"] if o is not st)
+                    if not elsewhere and t in by_slug and not by_slug[t]["is_staple"]:
+                        bad(f"'{t}' is only used in a step that is skipped when '{guard}' is left out")
         for token in TOKEN.findall(step_text):
             used.add(token)
             if token not in recipe_slugs:
