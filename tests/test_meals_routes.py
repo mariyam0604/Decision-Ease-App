@@ -156,15 +156,33 @@ def test_every_suggestion_is_safe_for_the_saved_profile(user_client, app):
     assert set(collected) == expected  # nothing safe was lost either
 
 
-def test_exact_matches_come_first_and_extras_are_labelled_close_matches(user_client):
+def test_cuisine_and_meal_type_are_never_swapped(user_client):
     set_profile(user_client)
-    meal, minutes, cuisine, exact = find_combo(1, 2)
+    for meal, cuisine in (("snack", "french"), ("dessert", "korean"), ("breakfast", "thai"), ("dinner", "mexican")):
+        r = pick(user_client, meal=meal, cuisine=cuisine, minutes="15")
+        for slug in shown_slugs(r):
+            rec = Recipe.query.filter_by(slug=slug).one()
+            assert rec.cuisine == cuisine and meal in rec.meal_types, (meal, cuisine, slug)
+            assert rec.total_minutes <= 25, (slug, rec.total_minutes)
+
+
+def test_time_stretches_only_by_half_and_exact_fits_come_first(user_client):
+    set_profile(user_client)
+    for minutes, cap in ((15, 25), (30, 45), (60, 90)):
+        r = pick(user_client, minutes=str(minutes))
+        times = [Recipe.query.filter_by(slug=s).one().total_minutes for s in shown_slugs(r)]
+        assert all(t <= cap for t in times)
+        within = [t <= minutes for t in times]
+        assert within == sorted(within, reverse=True)  # all exact fits before any stretched one
+
+
+def test_few_matches_offer_broaden_buttons_instead_of_swapping(user_client):
+    set_profile(user_client)
+    meal, minutes, cuisine, _ = find_combo(0, 2)
     r = pick(user_client, meal=meal, minutes=str(minutes), cuisine=cuisine)
-    slugs, page = shown_slugs(r), r.get_data(as_text=True)
-    assert set(slugs[:len(exact)]) == set(exact)       # exact matches first
-    assert len(slugs) == 3                              # topped up with close matches
-    assert "Close match" in page
-    assert f"{len(exact)} meal" in page and "everything you picked" in page
+    page = r.get_data(as_text=True)
+    assert len(shown_slugs(r)) < 3
+    assert "Any cuisine" in page and "Any time" in page and "Any meal type" in page
 
 
 def test_exact_filters_still_work_when_enough_recipes_match(user_client):
@@ -174,15 +192,6 @@ def test_exact_filters_still_work_when_enough_recipes_match(user_client):
         rec = Recipe.query.filter_by(slug=slug).one()
         assert "lunch" in rec.meal_types and rec.total_minutes <= 30
     assert "Close match" not in r.get_data(as_text=True)
-
-
-def test_an_impossible_combination_still_gives_meals(user_client):
-    set_profile(user_client)
-    meal, minutes, cuisine, _ = find_combo(0, 0)
-    r = pick(user_client, meal=meal, minutes=str(minutes), cuisine=cuisine)
-    page = r.get_data(as_text=True)
-    assert len(shown_slugs(r)) == 3
-    assert "Nothing matched everything you picked" in page and "Close match" in page
 
 
 def test_just_pick_for_me_always_returns_three_meals(user_client):
@@ -208,14 +217,13 @@ def test_loosening_filters_never_loosens_dietary_needs(user_client):
                 assert evaluate_recipe(recipes[slug], profile).usable, (fields, slug)
 
 
-def test_relaxing_order_is_cuisine_then_time_then_meal():
+def test_only_the_time_can_loosen():
     from app.meals.engine import Filters
     from app.meals.routes import _relaxed_levels
 
     levels = _relaxed_levels(Filters(meal_type="dinner", max_minutes=15, cuisine="thai"))
     assert [(l.cuisine, l.max_minutes, l.meal_type) for l in levels] == [
-        ("thai", 15, "dinner"), (None, 15, "dinner"), (None, 30, "dinner"), (None, 60, "dinner"),
-        (None, None, "dinner"), (None, None, None)]
+        ("thai", 15, "dinner"), ("thai", 25, "dinner")]
     assert len(_relaxed_levels(Filters())) == 1
 
 

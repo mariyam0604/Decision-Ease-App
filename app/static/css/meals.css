@@ -117,3 +117,7 @@
   .meal-card-main { padding: 22px; }
   .filter-form { padding: 18px; }
 }
+
+.broaden { margin: 1.25rem 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.broaden-title { width: 100%; margin: 0 0 .25rem; font-weight: 600; }
+.broaden-form { margin: 0; }

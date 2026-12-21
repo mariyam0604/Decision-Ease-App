@@ -78,27 +78,21 @@ def _seen_from_form(form) -> list:
     return [s for s in form.get("seen", "").split(",") if SLUG.match(s)][:MAX_SEEN]
 
 
+# Time may stretch a little (about 50%) when too few meals fit, never more.
+TIME_STRETCH = {15: 25, 30: 45, 60: 90}
+
+
 def _relaxed_levels(filters: Filters) -> list:
-    """The exact request first, then progressively looser versions of it.
-    Order: drop the cuisine, widen the time, then drop the meal type.
-    Dietary needs are never loosened."""
+    """The exact request first, then the same request with a slightly longer time limit.
+    Cuisine, meal type and dietary needs are never loosened."""
     levels = [filters]
-    current = filters
-    if current.cuisine:
-        current = replace(current, cuisine=None)
-        levels.append(current)
-    if current.max_minutes:
-        for wider in [t for t in TIME_CHOICES if t > current.max_minutes] + [None]:
-            current = replace(current, max_minutes=wider)
-            levels.append(current)
-    if current.meal_type:
-        current = replace(current, meal_type=None)
-        levels.append(current)
+    if filters.max_minutes in TIME_STRETCH:
+        levels.append(replace(filters, max_minutes=TIME_STRETCH[filters.max_minutes]))
     return levels
 
 
 def suggest_with_fallback(candidates, profile, filters: Filters, count: int = 3) -> list:
-    """Best exact matches first, then close matches, until we have `count` meals."""
+    """Best exact matches first, then slightly longer ones, until we have `count` meals."""
     chosen, taken = [], set()
     for level in _relaxed_levels(filters):
         remaining = [r for r in candidates if r.slug not in taken]
@@ -111,15 +105,10 @@ def suggest_with_fallback(candidates, profile, filters: Filters, count: int = 3)
 
 
 def _mismatches(recipe, filters: Filters) -> list:
-    """How a close match differs from what the person asked for."""
-    notes = []
-    if filters.cuisine and recipe.cuisine != filters.cuisine:
-        notes.append(f"Not {CUISINE_LABELS[filters.cuisine]}")
+    """How a close match differs from what the person asked for (only the time can differ)."""
     if filters.max_minutes and recipe.total_minutes > filters.max_minutes:
-        notes.append(f"Takes {duration(recipe.total_minutes)}")
-    if filters.meal_type and filters.meal_type not in (recipe.meal_types or []):
-        notes.append(f"Not usually a {filters.meal_type}")
-    return notes
+        return [f"Takes {duration(recipe.total_minutes)}"]
+    return []
 
 
 def _upper_first(text: str) -> str:

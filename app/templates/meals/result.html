@@ -1,5 +1,22 @@
 {% extends "base.html" %}
 {% from "meals/_card.html" import card with context %}
+{% macro broaden() %}
+  {% if filters.cuisine or filters.max_minutes or filters.meal_type %}
+  <div class="broaden">
+    <p class="broaden-title">Want more choice?</p>
+    {% for field, label, on in [('cuisine','Any cuisine', filters.cuisine), ('minutes','Any time', filters.max_minutes), ('meal','Any meal type', filters.meal_type)] if on %}
+    <form method="post" action="{{ url_for('meals.pick') }}" class="broaden-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="meal" value="{{ '' if field == 'meal' else (filters.meal_type or '') }}">
+      <input type="hidden" name="minutes" value="{{ '' if field == 'minutes' else (filters.max_minutes or '') }}">
+      <input type="hidden" name="mood" value="{{ filters.mood or '' }}">
+      <input type="hidden" name="cuisine" value="{{ '' if field == 'cuisine' else (filters.cuisine or '') }}">
+      <button type="submit" class="button button-outline button-small">{{ label }}</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endmacro %}
 {% block title %}Your meal · Decision Ease{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">{% endblock %}
 
@@ -20,10 +37,11 @@
 
     {% if exact < cards | length %}
       <p class="loosened-note">
-        {% if exact == 0 %}Nothing matched everything you picked, so these are the closest meals.
-        {% else %}{{ exact }} {{ 'meal matched' if exact == 1 else 'meals matched' }} everything you picked. I added close matches so you have a choice.{% endif %}
-        Your dietary needs are never loosened.
+        {{ exact }} {{ 'meal fits' if exact == 1 else 'meals fit' }} your time exactly. The others take a little longer than you asked, and say so.
       </p>
+    {% endif %}
+    {% if cards | length < 3 and not ran_out %}
+      <p class="loosened-note">Only {{ cards | length }} {{ 'meal suits' if cards | length == 1 else 'meals suit' }} all your choices and dietary needs. Want to see more? Broaden one choice below.</p>
     {% endif %}
 
     {{ card(cards[0], main=True) }}
@@ -44,6 +62,7 @@
         {% for c in cards[1:] %}{{ card(c) }}{% endfor %}
       </div>
     {% endif %}
+    {% if cards | length < 3 %}{{ broaden() }}{% endif %}
     <p class="label-reminder">Always read ingredient labels, especially if you have a serious allergy. Recipes can't know about cross-contamination or brand differences.</p>
   {% else %}
     <div class="empty-state">
@@ -51,9 +70,10 @@
         <h1>The recipe library is empty</h1>
         <p>Something is wrong on our side: no recipes have been loaded yet. It's not you.</p>
       {% else %}
-        <h1>{{ "That's everything I have for you" if ran_out else "No recipes suit your dietary needs yet" }}</h1>
-        <p>{{ "You've seen every meal that suits your dietary needs." if ran_out else "Your dietary needs leave no recipes at the moment. We're adding more all the time." }}</p>
+        <h1>{{ "That's everything I have for these choices" if ran_out else "Nothing fits all your choices yet" }}</h1>
+        <p>{{ "You've seen every meal that fits what you picked." if ran_out else "No meal fits all of your choices and dietary needs. Try broadening one choice." }}</p>
       {% endif %}
+      {{ broaden() }}
       <a class="button button-primary" href="{{ url_for('meals.home') }}">Try different choices</a>
     </div>
   {% endif %}
