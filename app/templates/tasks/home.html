@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "tasks/_macros.html" import chip_group, task_fields, action, meta %}
+{% block title %}Tasks · Decision Ease{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tasks.css') }}">
+<script src="{{ url_for('static', filename='js/tasks.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="meals-shell tasks-shell page-shell">
+  <span class="eyebrow">TASKS</span>
+  <h1>What should I do next?</h1>
+  <p class="meals-lead">Add things as they come to mind. We sort them for you and say where to start, so you don't have to hold it all in your head.</p>
+
+  {% if urgent %}
+  <div class="heads-up" role="region" aria-label="Needs you soon">
+    <h2>Needs you soon</h2>
+    {% for c in urgent %}
+      <div class="heads-up-row">
+        <div><strong>{{ c.title }}</strong>{{ meta(c) }}</div>
+        {{ action(url_for('tasks.complete', task_id=c.id), 'Done', url_for('tasks.home'), 'primary') }}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if open_count %}
+  <form method="post" action="{{ url_for('tasks.pick') }}" class="pick-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="pick-button">Just pick for me</button>
+  </form>
+
+  <form method="post" action="{{ url_for('tasks.pick') }}" class="filter-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Or tell us how today is</h2>
+    {{ chip_group('mood', 'How are you feeling?', mood_options, none, 'Any') }}
+    {{ chip_group('minutes', 'How much time do you have?', time_options, none, 'Any') }}
+    <button type="submit" class="button button-primary button-block">Find my next task</button>
+  </form>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('tasks.add') }}" class="filter-form add-form" id="add">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>{{ 'Add something' if open_count else 'Add your first task' }}</h2>
+    {{ task_fields(none, importance_options, minutes_options, effort_options, max_title, max_notes) }}
+    <button type="submit" class="button button-primary button-block">Add task</button>
+  </form>
+
+  <nav class="meals-links" aria-label="More ways to use Tasks">
+    <a class="button button-outline" href="{{ url_for('tasks.all_tasks') }}">▦ All my tasks ({{ open_count }})</a>
+    <a class="button button-outline" href="{{ url_for('tasks.done') }}">✓ Finished</a>
+  </nav>
+  {% if finished_recently %}<p class="meals-foot">You finished {{ finished_recently }} {{ 'task' if finished_recently == 1 else 'tasks' }} in the last day. Nice.</p>{% endif %}
+</section>
+{% endblock %}

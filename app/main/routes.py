@@ -17,14 +17,6 @@ from ..extensions import db, limiter
 from . import bp
 
 MODULES = {
-    "tasks": {
-        "name": "Tasks",
-        "emoji": "✓",
-        "kicker": "COMING AFTER MEALS",
-        "description": "Choose what matters next and make progress at your pace.",
-        "status": "Coming soon",
-        "details": "An Eisenhower matrix that sorts your tasks for you, with reminders and calendar export.",
-    },
     "wardrobe": {
         "name": "Wardrobe",
         "emoji": "👗",
@@ -41,7 +33,7 @@ def home():
     return render_template("index.html", active_page="home")
 
 
-@bp.route("/<any(tasks,wardrobe):module>")
+@bp.route("/<any(wardrobe):module>")
 @login_required
 def module(module):
     info = MODULES[module]

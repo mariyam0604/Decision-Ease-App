@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "tasks/_macros.html" import action, meta, calendar_links %}
+{% block title %}All tasks · Decision Ease{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tasks.css') }}">
+<script src="{{ url_for('static', filename='js/tasks.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="meals-shell tasks-shell page-shell tasks-wide">
+  <a class="back-link" href="{{ url_for('tasks.home') }}">← Back to Tasks</a>
+  <span class="eyebrow">ALL TASKS</span>
+  <h1>Everything on your plate</h1>
+  <p class="meals-lead">We sorted these into four boxes for you. Importance is what you chose. "Soon" means due within two days, or already late.</p>
+
+  {% if has_dates %}
+    <p><a class="button button-small button-outline" href="{{ url_for('tasks.calendar_all') }}">📅 Download all due dates for my calendar</a></p>
+  {% endif %}
+
+  {% if not open_count %}
+    <div class="empty-state"><p class="meals-lead">Nothing here yet. Enjoy it, or add something.</p>
+    <a class="button button-primary" href="{{ url_for('tasks.home') }}#add">Add a task</a></div>
+  {% endif %}
+
+  <div class="quad-grid">
+    {% for q in quadrants %}
+    <section class="quad quad-{{ q.key }}" aria-label="{{ q.name }}">
+      <h2>{{ q.name }} <span class="quad-count">{{ q.cards | length }}</span></h2>
+      <p class="quad-help">{{ q.help }}</p>
+      {% for c in q.cards %}
+      <article class="task-row">
+        <strong>{{ c.title }}</strong>
+        {{ meta(c) }}
+        {% if c.notes %}<p class="task-notes">{{ c.notes }}</p>{% endif %}
+        <div class="task-actions">
+          {{ action(url_for('tasks.complete', task_id=c.id), 'Done', url_for('tasks.all_tasks'), 'primary') }}
+          <a class="button button-small button-outline" href="{{ url_for('tasks.edit', task_id=c.id) }}">Edit</a>
+          {{ calendar_links(c) }}
+          {{ action(url_for('tasks.delete', task_id=c.id), 'Delete', url_for('tasks.all_tasks'), 'outline', 'Delete this task?') }}
+        </div>
+      </article>
+      {% else %}
+        <p class="quad-empty">Nothing here.</p>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+
+  {% if stale %}
+  <div class="heads-up stale">
+    <h2>Still want these?</h2>
+    <p class="quad-help">These have been waiting a month with no date. It's fine to let go of things.</p>
+    {% for c in stale %}
+      <div class="heads-up-row">
+        <div><strong>{{ c.title }}</strong></div>
+        <div class="task-actions">
+          {{ action(url_for('tasks.keep', task_id=c.id), 'Keep it', url_for('tasks.all_tasks'), 'outline') }}
+          {{ action(url_for('tasks.delete', task_id=c.id), 'Let it go', url_for('tasks.all_tasks'), 'primary') }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

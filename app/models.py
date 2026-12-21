@@ -57,6 +57,17 @@ class User(UserMixin, db.Model):
             diet = None
         except ProfileUnreadable:
             diet = "saved, but could not be decrypted"
+        from .tasks.models import Task
+
+        tasks = []
+        for t in self.tasks.order_by(Task.id):
+            tasks.append({
+                "title": t.title, "notes": t.notes,
+                "importance": t.importance, "due_date": t.due_date.isoformat() if t.due_date else None,
+                "minutes": t.minutes, "effort": t.effort,
+                "created_at": t.created_at.isoformat() if t.created_at else None,
+                "completed_at": t.completed_at.isoformat() if t.completed_at else None,
+            })
         return {
             "email": self.email,
             "display_name": self.display_name,
@@ -65,6 +76,7 @@ class User(UserMixin, db.Model):
             "favourite_recipes": [f.recipe_slug for f in self.favorite_recipes],
             "recently_viewed_recipes": [v.recipe_slug for v in
                                         self.recipe_views.order_by(RecipeView.viewed_at.desc())],
+            "tasks": tasks,
         }
 
 

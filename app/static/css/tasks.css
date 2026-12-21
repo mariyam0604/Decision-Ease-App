@@ -1,0 +1,68 @@
+/* Tasks module. Same look as Meals, with a cooler blue accent so you always know where you are. */
+.tasks-shell {
+  --accent-bg: #E1EAF7; --accent: #6C9BE0; --accent-deep: #2C5AA0; --accent-ink: #1B2B45;
+}
+.tasks-wide { max-width: 1040px; }
+.tasks-shell textarea, .tasks-shell input[type="text"], .tasks-shell input[type="date"] {
+  width: 100%; padding: 13px 14px; border: 1.5px solid #D9D3C7; border-radius: 10px; background: var(--cream);
+  font: 500 16px "DM Sans", sans-serif; color: var(--ink);
+}
+.more-details { margin: 0 0 20px; padding: 12px 14px; border: 1px dashed #D9D3C7; border-radius: 12px; }
+.more-details summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--accent-deep); }
+.more-details[open] summary { margin-bottom: 14px; }
+.add-form { margin-top: 26px; }
+
+/* Task cards */
+.task-card { margin-bottom: 14px; padding: 22px; background: white; border: 1px solid var(--line); border-radius: 20px; }
+.task-card h2 { margin: 0 0 6px; font-size: 21px; }
+.task-card-main { padding: 28px; background: var(--accent-bg); border-color: #C3D4EE; color: var(--accent-ink); box-shadow: 0 16px 34px #1B2B4514; }
+.task-card-main h1 { margin: 6px 0 10px; font-size: clamp(26px, 5vw, 36px); letter-spacing: -1px; }
+.task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.tag { display: inline-block; padding: 4px 11px; border-radius: 14px; background: #EAE5DC; color: #4A4437; font-size: 12px; font-weight: 700; }
+.tag-imp-3 { background: #FBE9E7; color: #7A1F18; }
+.tag-imp-2 { background: #FFF1C9; color: #6B520A; }
+.tag-late { background: #B3261E; color: white; }
+.why { margin: 0 0 12px; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: #35507A; }
+.task-notes { margin: 8px 0; font-size: 14px; line-height: 1.6; white-space: pre-line; }
+.task-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+.task-actions form { margin: 0; }
+
+/* The encouragement block */
+.nudge { margin: 14px 0 4px; padding: 16px 18px; border-radius: 14px; background: #F4F8FD; border-left: 5px solid var(--accent-deep); font-size: 15px; line-height: 1.65; }
+.nudge p { margin: 0 0 8px; }
+.nudge p:last-child { margin-bottom: 0; }
+.nudge-title { font: 800 13px "Manrope", sans-serif; letter-spacing: .4px; text-transform: uppercase; color: var(--accent-deep); }
+.nudge-pressing { background: #FFF6E5; border-left-color: #D9822B; }
+.nudge-pressing .nudge-title { color: #8A4B0E; }
+.nudge-step { font-weight: 600; }
+
+/* Needs-you-soon strip */
+.heads-up { margin: 0 0 22px; padding: 16px 18px; border-radius: 16px; background: #FFF6E5; border: 1px solid #F0D9AE; }
+.heads-up h2 { margin: 0 0 8px; font-size: 16px; color: #8A4B0E; }
+.heads-up-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid #F0D9AE; }
+.heads-up-row:first-of-type { border-top: 0; }
+.heads-up .task-meta { margin-bottom: 0; }
+.stale { background: #F4F8FD; border-color: #C3D4EE; }
+.stale h2 { color: var(--accent-deep); }
+
+/* The four boxes */
+.quad-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin-top: 18px; }
+@media (min-width: 820px) { .quad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.quad { padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: white; }
+.quad h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.quad-count { padding: 2px 9px; border-radius: 12px; background: #EAE5DC; font-size: 12px; }
+.quad-help { margin: 4px 0 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.quad-empty { color: var(--muted); font-size: 13px; }
+.quad-do_now { background: #FFF6E5; border-color: #F0D9AE; }
+.quad-plan { background: #F4F8FD; border-color: #C3D4EE; }
+.quad-quick { background: #F3F7EF; border-color: #D3E0C6; }
+.quad-later { background: #FAF8F3; }
+.task-row { margin-bottom: 10px; padding: 12px 14px; background: white; border: 1px solid var(--line); border-radius: 12px; }
+.task-row .task-meta { margin: 6px 0 0; }
+.task-row .task-actions { margin-top: 10px; }
+.task-row-done strong { text-decoration: line-through; color: var(--muted); }
+
+@media (max-width: 480px) {
+  .task-card-main { padding: 22px; }
+  .heads-up-row { flex-direction: column; align-items: flex-start; }
+}

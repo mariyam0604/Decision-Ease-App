@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "tasks/_macros.html" import task_fields %}
+{% block title %}Edit task · Decision Ease{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tasks.css') }}">
+<script src="{{ url_for('static', filename='js/tasks.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="meals-shell tasks-shell page-shell">
+  <a class="back-link" href="{{ url_for('tasks.all_tasks') }}">← Back to all tasks</a>
+  <span class="eyebrow">EDIT</span>
+  <h1>Change this task</h1>
+  <form method="post" action="{{ url_for('tasks.edit', task_id=task.id) }}" class="filter-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ task_fields(task, importance_options, minutes_options, effort_options, max_title, max_notes) }}
+    <button type="submit" class="button button-primary button-block">Save</button>
+  </form>
+</section>
+{% endblock %}

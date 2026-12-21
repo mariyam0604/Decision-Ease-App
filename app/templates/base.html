@@ -29,7 +29,7 @@
       <a class="{{ 'active' if active_page == 'home' else '' }}" href="{{ url_for('main.home') }}">Home</a>
       <a class="{{ 'active' if active_page == 'meals' else '' }}" href="{{ url_for('meals.home') }}">Meals</a>
       <a class="{{ 'active' if active_page == 'wardrobe' else '' }}" href="{{ url_for('main.module', module='wardrobe') }}">Wardrobe</a>
-      <a class="{{ 'active' if active_page == 'tasks' else '' }}" href="{{ url_for('main.module', module='tasks') }}">Tasks</a>
+      <a class="{{ 'active' if active_page == 'tasks' else '' }}" href="{{ url_for('tasks.home') }}">Tasks</a>
     </nav>
     <div class="header-actions">
       <button type="button" class="install-button" id="install-button" hidden>Install app</button>

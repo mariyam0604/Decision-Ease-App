@@ -1,0 +1,62 @@
+{# Shared pieces for the Tasks screens. #}
+
+{% macro chip_group(name, label, options, selected=none, any_label=none) %}
+<fieldset class="choice-group">
+  <legend>{{ label }}</legend>
+  <div class="chips">
+    {% if any_label %}
+      <label class="chip"><input type="radio" name="{{ name }}" value="" {{ 'checked' if selected is none }}><span>{{ any_label }}</span></label>
+    {% endif %}
+    {% for value, text in options %}
+      <label class="chip"><input type="radio" name="{{ name }}" value="{{ value }}" {{ 'checked' if selected == value }}><span>{{ text }}</span></label>
+    {% endfor %}
+  </div>
+</fieldset>
+{% endmacro %}
+
+{# The add / edit fields. `c` is an existing task card, or none for a new task. #}
+{% macro task_fields(c, importance_options, minutes_options, effort_options, max_title, max_notes) %}
+<div class="field">
+  <label for="title">What needs doing?</label>
+  <input id="title" name="title" type="text" maxlength="{{ max_title }}" required autocomplete="off"
+         placeholder="For example: send the form" value="{{ c.title if c else '' }}">
+</div>
+{{ chip_group('importance', 'How much does it matter?', importance_options, c.importance if c else 2) }}
+<div class="field">
+  <label for="due">Due date (optional)</label>
+  <input id="due" name="due" type="date" data-min-today value="{{ c.due.isoformat() if c and c.due else '' }}">
+</div>
+<details class="more-details" {{ 'open' if c and (c.minutes or c.notes or c.effort_set) }}>
+  <summary>More details (optional)</summary>
+  {{ chip_group('minutes', 'About how long will it take?', minutes_options, c.minutes if c else none, 'Not sure') }}
+  {{ chip_group('effort', 'How heavy does it feel?', effort_options, c.effort_set if c else none, 'Not sure') }}
+  <div class="field">
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes" rows="3" maxlength="{{ max_notes }}">{{ c.notes if c else '' }}</textarea>
+  </div>
+</details>
+{% endmacro %}
+
+{# A small POST button (done, delete...). #}
+{% macro action(url, label, next_url='', kind='outline', confirm='') %}
+<form method="post" action="{{ url }}" class="inline-form" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+  <button type="submit" class="button button-small button-{{ kind }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro meta(c) %}
+<p class="task-meta">
+  <span class="tag tag-imp-{{ c.importance }}">{{ c.importance_label }}</span>
+  {% if c.when %}<span class="tag {{ 'tag-late' if c.late }}">{{ c.when | capitalize }}</span>{% endif %}
+  {% if c.minutes %}<span class="tag">About {{ c.minutes | duration }}</span>{% endif %}
+</p>
+{% endmacro %}
+
+{% macro calendar_links(c) %}
+{% if c.due %}
+  <a class="button button-small button-outline" href="{{ url_for('tasks.calendar_one', task_id=c.id) }}">📅 Add to calendar</a>
+  {% if c.google %}<a class="button button-small button-outline" href="{{ c.google }}" target="_blank" rel="noopener noreferrer">Google Calendar</a>{% endif %}
+{% endif %}
+{% endmacro %}

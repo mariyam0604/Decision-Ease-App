@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "tasks/_macros.html" import action, meta, calendar_links %}
+{% block title %}Your next task · Decision Ease{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tasks.css') }}">
+<script src="{{ url_for('static', filename='js/tasks.js') }}" defer></script>
+{% endblock %}
+
+{% macro nudge(c) %}
+{% if c.message %}
+<div class="nudge {{ 'nudge-pressing' if c.pressing }}">
+  <p class="nudge-title">{{ "This one can't wait" if c.pressing else 'Worth a gentle push' }}</p>
+  <p>{{ c.message.fact }}</p>
+  {% if c.pressing and mood_label %}<p>We know you're feeling {{ mood_label[1] | lower }}, so we picked it anyway. {{ c.message.cheer }}</p>
+  {% else %}<p>{{ c.message.cheer }}</p>{% endif %}
+  <p class="nudge-step">{{ c.message.step }}</p>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro again(c) %}
+<form method="post" action="{{ url_for('tasks.pick') }}" class="inline-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="mood" value="{{ mood or '' }}">
+  <input type="hidden" name="minutes" value="{{ minutes or '' }}">
+  <input type="hidden" name="skipped" value="{{ (skipped ~ ',' ~ c.id) if skipped else c.id }}">
+  <button type="submit" class="button button-small button-outline">Not this one</button>
+</form>
+{% endmacro %}
+
+{% block content %}
+<section class="meals-shell tasks-shell page-shell">
+  <a class="back-link" href="{{ url_for('tasks.home') }}">← Back to Tasks</a>
+  <span class="eyebrow">YOUR NEXT TASK</span>
+  {% if mood_label or minutes %}
+    <div class="filter-summary">
+      {% if mood_label %}<span>{{ mood_label[0] }} {{ mood_label[1] }}</span>{% endif %}
+      {% if minutes %}<span>{{ minutes | duration }} free</span>{% endif %}
+    </div>
+  {% endif %}
+
+  {% if ran_out %}
+    <div class="empty-state">
+      <h1>That's everything for now</h1>
+      <p class="meals-lead">You've looked at all your open tasks. Start again and we'll go through them from the top.</p>
+      <a class="button button-primary" href="{{ url_for('tasks.home') }}">Start again</a>
+    </div>
+  {% endif %}
+
+  {% for c in cards %}
+    {% if loop.first %}
+      <article class="task-card task-card-main">
+        <h1>{{ c.title }}</h1>
+        {{ meta(c) }}
+        {% if c.reasons %}<ul class="why">{% for r in c.reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+        {{ nudge(c) }}
+        {% if c.notes %}<p class="task-notes">{{ c.notes }}</p>{% endif %}
+        <div class="task-actions">
+          {{ action(url_for('tasks.complete', task_id=c.id), 'Mark done', url_for('tasks.home'), 'primary') }}
+          {{ again(c) }}
+          <a class="button button-small button-outline" href="{{ url_for('tasks.edit', task_id=c.id) }}">Edit</a>
+          {{ calendar_links(c) }}
+        </div>
+      </article>
+      {% if cards | length > 1 %}<h2 class="alt-title">If not that one</h2><div class="alt-grid">{% endif %}
+    {% else %}
+      <article class="task-card">
+        <h2>{{ c.title }}</h2>
+        {{ meta(c) }}
+        {% if c.pressing %}<p class="task-notes"><strong>This one is close to its date too.</strong> It's here if you want to start with it.</p>{% endif %}
+        <div class="task-actions">
+          {{ action(url_for('tasks.complete', task_id=c.id), 'Mark done', url_for('tasks.home'), 'primary') }}
+          <a class="button button-small button-outline" href="{{ url_for('tasks.edit', task_id=c.id) }}">Edit</a>
+        </div>
+      </article>
+    {% endif %}
+    {% if loop.last and cards | length > 1 %}</div>{% endif %}
+  {% endfor %}
+
+  {% if urgent %}
+  <div class="heads-up">
+    <h2>Don't forget</h2>
+    {% for c in urgent %}
+      <div class="heads-up-row">
+        <div><strong>{{ c.title }}</strong>{{ meta(c) }}</div>
+        {{ action(url_for('tasks.complete', task_id=c.id), 'Done', url_for('tasks.home'), 'primary') }}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

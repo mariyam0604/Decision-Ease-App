@@ -4,7 +4,7 @@ Less overthinking, more living. A Flask web app (installable on phones as a PWA)
 with everyday decisions: **Meals**, **Tasks** and **Wardrobe**.
 
 **Status:** Foundation done (secure login, database, installable app, deployment). Meals is working end to end:
-50 recipes, dietary profile (encrypted), "Just pick for me", recipe pages with timers. Tasks and Wardrobe come next.
+500+ recipes, dietary profile (encrypted), "Just pick for me", pantry mode, favourites. Tasks works too (see below). Wardrobe comes last.
 
 ## What is inside
 
@@ -139,3 +139,19 @@ wsgi.py              entry point used by the server
 1. **Meals screens**: the four-question form, "Just pick for me", recipe pages, dietary profile, favourites; then more recipes.
 2. **Tasks**: Eisenhower matrix, reminders, calendar export.
 3. **Wardrobe**: items, photo upload, outfit generator.
+
+## Tasks: how it works
+
+- **The Eisenhower matrix runs behind the scenes.** The person only says how much a task matters (1 to 3) and,
+  optionally, a due date. "Urgent" is worked out from the date (due within two days, or late), and the task lands in
+  one of four boxes: Do now, Plan it, Quick or hand off, Maybe later.
+- **"Do this next"** blends importance, deadline, the person's mood (light tasks on a tired day, heavy ones when
+  energetic) and the time they have. Rules live in `app/tasks/engine.py` and are pure functions with tests.
+- **Mood never hides what matters.** A task that is really important and due within three days, or important and
+  due within a day (or late), is always picked first, with a kind message and a small first step.
+  "Not this one" skips a task, but anything pressing stays visible under "Don't forget".
+- **Privacy:** a task's title and notes are stored encrypted (same key as dietary profiles). Only importance,
+  date and size are plain columns. Tasks are included in "Download my data" and deleted with the account.
+- **Calendar:** each task with a date can be downloaded as an `.ics` file (reminders at 9:00 the day before and on
+  the day) or opened in Google Calendar. "Today" uses the browser's time zone, sent in a small cookie by `tasks.js`.
+- Not built yet: push notifications (the free host sleeps, so they need an outside scheduler), recurring tasks.
