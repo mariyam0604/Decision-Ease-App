@@ -423,10 +423,10 @@ def _virtual_colours(ctx: Context) -> list:
     accents = ["olive", "maroon", "teal", "mustard", "blue", "pink", "green", "lavender"]
     random.Random(f"{ctx.today.isoformat()}-accents-{ctx.occasion}").shuffle(accents)  # a different mix each day
     out = []
-    for n in base[:6] + fav[:4] + accents[:3] + base[6:]:
+    for n in base[:6] + fav[:4] + accents[:4] + base[6:]:
         if n not in out:
             out.append(n)
-    return out[:13]
+    return out[:14]
 
 
 def virtual_pieces(ctx: Context, owned, anchor: Piece | None = None) -> list:
@@ -478,6 +478,14 @@ def _fill_bonus(pieces: dict, ctx: Context) -> float:
     """Extra points when suggesting from a wide pool: pieces the person owns come first, and a chosen cultural
     style should clearly show in the outfit."""
     bonus = 6.0 * sum(1 for p in pieces.values() if p.id is not None and p.id > 0)
+    if ctx.occasion not in ("workout", "formal"):
+        # one colour that stands out, with calm pieces around it, looks put together. All plain neutrals is
+        # safe but dull, and every day starting to look the same is what people noticed.
+        accents = [p for s_, p in pieces.items() if s_ in ("top", "bottom", "onepiece", "outer") and p.colour not in NEUTRALS]
+        if len(accents) == 1:
+            bonus += 6.0
+        elif len(accents) >= 2:
+            bonus -= 3.0
     if ctx.cultures:
         signature = set()
         for culture in ctx.cultures:

@@ -306,3 +306,15 @@ def test_owned_matches_must_fit_weather_and_dressiness():
     assert not hot & {"puffer", "denim-jacket", "blazer"}
     cold = {p.kind for i in e.pairing_ideas(anchor, owned, ctx(temp=4)) for p in i["owned"]}
     assert "puffer" in cold
+
+
+def test_colours_vary_across_not_this_one_clicks():
+    for occasion, temp in (("date", 25), ("party", 25), ("everyday", 20), ("work", 20)):
+        skipped, seen = [], set()
+        for _ in range(5):
+            outs = e.suggest_outfits([], ctx(temp=temp, occasion=occasion), skipped=skipped, fill=True)
+            assert outs
+            skipped.append(outs[0].key)
+            seen |= {p.colour for o in outs for p in o.pieces.values()}
+        assert len(seen) >= 7, (occasion, sorted(seen))
+        assert seen - {"white", "black", "navy", "beige", "grey", "brown", "cream", "khaki", "denim"}, occasion
