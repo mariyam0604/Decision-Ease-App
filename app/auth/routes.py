@@ -100,8 +100,10 @@ def login():
 @bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
-    logout_user()
+    # Clear the session first. logout_user() then marks the "keep me logged in" cookie for deletion;
+    # clearing afterwards would erase that mark and the browser would log the person straight back in.
     session.clear()
+    logout_user()
     flash("You're logged out. See you soon.", "info")
     return redirect(url_for("main.home"))
 

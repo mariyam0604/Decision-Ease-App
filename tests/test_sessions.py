@@ -56,3 +56,15 @@ def test_clicking_the_confirmation_link_keeps_you_logged_in():
     assert c.get("/tasks/all").status_code == 200
     # ...even when the link is opened from another network
     assert c.get("/tasks", environ_overrides={"REMOTE_ADDR": "203.0.113.5"}).status_code == 200
+
+
+def test_logging_out_also_ends_keep_me_logged_in():
+    app = fresh_app()
+    c = signup_and_login(app, remember=True)
+    assert c.get("/tasks/all").status_code == 200
+    assert c.get_cookie("remember_token") is not None
+    c.post("/logout")
+    # The browser still presents whatever cookies it has left; the remember cookie must be gone.
+    assert c.get_cookie("remember_token") is None
+    c.delete_cookie("session")  # even with the session cookie dropped, nobody is logged in
+    assert c.get("/tasks/all").status_code == 302
