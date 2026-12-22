@@ -84,7 +84,7 @@ class Outfit:
 
     @property
     def ids(self):
-        return [p.id for p in self.pieces.values() if p.id is not None]
+        return [p.id for p in self.pieces.values() if p.id is not None and p.id > 0]
 
 
 # --------------------------------------------------------------- weather ----
@@ -348,7 +348,7 @@ def _bases(by: dict, anchor: Piece | None):
     return out
 
 
-def _complete(base: dict, by: dict, ctx: Context, anchor: Piece | None) -> Outfit:
+def _complete(base: dict, by: dict, ctx: Context, anchor: Piece | None, must=()) -> Outfit:
     slots = dict(base)
     for slot in ("outer", "shoes", "wrap", "extra"):
         options = by[slot]
@@ -356,7 +356,7 @@ def _complete(base: dict, by: dict, ctx: Context, anchor: Piece | None) -> Outfi
             options = [anchor]
         best, best_score = None, None
         none_score = _outfit(slots, ctx).score
-        if anchor is None or anchor.slot != slot:
+        if (anchor is None or anchor.slot != slot) and not (slot in must and options):
             best_score = none_score
         for opt in options[:40]:
             if not _fits_base(opt, slots) and not (anchor is not None and opt is anchor):
@@ -382,10 +382,78 @@ def _complete(base: dict, by: dict, ctx: Context, anchor: Piece | None) -> Outfi
     return outfit
 
 
-def suggest_outfits(pieces, ctx: Context, anchor: Piece | None = None, skipped=(), count: int = 3) -> list:
-    """The best outfits from the pieces given, best first, each different from the others."""
+def _virtual_colours(ctx: Context) -> list:
+    base = ["black", "white", "grey", "beige", "navy", "brown"]
+    fav = []
+    for c in sorted(ctx.cultures):
+        fav += [n for n in CULTURES[c][1].split() if n in COLOURS]
+    accents = ["olive", "maroon", "teal"]
+    out = []
+    for n in base + fav[:4] + accents:
+        if n not in out:
+            out.append(n)
+    return out[:10]
+
+
+def virtual_pieces(ctx: Context, owned) -> list:
+    """Pieces we could suggest that the person may not own: the best-fitting kinds for the day, in colours that
+    go together. They get negative ids so they never clash with saved pieces, and the order is fixed so
+    "Not this one" keeps working."""
+    target = warmth_target(ctx.temp)
+    colours = _virtual_colours(ctx)
+    have = {(p.kind, p.colour) for p in owned}
+    formal_target = None
+    picked = []
+    for cat, limit in (("top", 8), ("bottom", 8), ("onepiece", 5), ("outer", 4), ("shoes", 5)):
+        kinds = [k for k in KINDS.values() if k.category == cat and (not ctx.modest or k.modest != "n")]
+        if cat == "top" and ctx.cultures and ctx.temp >= 8:
+            # with a cultural style chosen, warmth comes from a layer on top, not from a jumper under a kurta
+            kinds = [k for k in kinds if k.warmth < 3]
+        need = max(0.0, target - 1.0) if cat == "outer" else None
+
+        def rank(k, cat=cat, need=need):
+            fit = _kind_fit(k, ctx, formal_target, need)
+            if cat in ("top", "onepiece"):
+                fit -= 1.0 * max(0.0, k.warmth - max(target - 0.5, 1.0))
+            if cat == "bottom" and k.warmth < 1 and ctx.temp < 18:
+                fit -= 2
+            return -fit, k.label
+
+        for k in sorted(kinds, key=rank)[:limit]:
+            picked += [(k, c) for c in colours]
+    if ctx.cultures & {"pakistani", "indian"}:
+        picked += [(KINDS["dupatta"], c) for c in colours[:6]]
+    if ctx.temp < 10:
+        picked += [(KINDS["scarf"], c) for c in colours[:5]]
+    out = []
+    for n, (k, c) in enumerate(picked, start=1):
+        if (k.slug, c) in have:
+            continue
+        out.append(Piece(-n, k.slug, c))
+    return out
+
+
+def _fill_bonus(pieces: dict, ctx: Context) -> float:
+    """Extra points when suggesting from a wide pool: pieces the person owns come first, and a chosen cultural
+    style should clearly show in the outfit."""
+    bonus = 3.0 * sum(1 for p in pieces.values() if p.id is not None and p.id > 0)
+    if ctx.cultures:
+        signature = set()
+        for culture in ctx.cultures:
+            signature |= set(CULTURES[culture][2].split())
+        bonus += min(10.0, sum((5.0 if p.slot in ("top", "onepiece") else 2.0) for p in pieces.values() if p.kind in signature))
+    return bonus
+
+
+def suggest_outfits(pieces, ctx: Context, anchor: Piece | None = None, skipped=(), count: int = 3,
+                    fill: bool = False) -> list:
+    """The best outfits from the pieces given, best first, each different from the others.
+    With fill=True, suggested pieces the person may not own are added to the pool, so someone with an empty or
+    small wardrobe still gets complete outfits. Owned pieces are always preferred."""
     skipped = set(skipped)
     pool = list(pieces)
+    if fill:
+        pool += virtual_pieces(ctx, pieces)
     if anchor is not None and anchor.id is not None:
         pool = [p for p in pool if p.id != anchor.id]
     if anchor is not None and ctx.modest and not modest_allowed(anchor):
@@ -393,9 +461,11 @@ def suggest_outfits(pieces, ctx: Context, anchor: Piece | None = None, skipped=(
     by = _force(_candidates(pool, ctx), anchor)
     bases = _bases(by, anchor)
     # Rank bases cheaply first, then build the best few into full outfits.
-    ranked = sorted(bases, key=lambda b: -_outfit(b, ctx).score)[:30]
-    outfits = [_complete(b, by, ctx, anchor) for b in ranked]
+    ranked = sorted(bases, key=lambda b: -(_outfit(b, ctx).score + (_fill_bonus(b, ctx) if fill else 0.0)))[:30]
+    outfits = [_complete(b, by, ctx, anchor, must=("shoes",) if fill else ()) for b in ranked]
     for o in outfits:
+        if fill:
+            o.score += _fill_bonus(o.pieces, ctx)
         rng = random.Random(f"{ctx.today.isoformat()}-{ctx.occasion}-{o.key}")
         o.score += rng.uniform(-1.5, 1.5)  # steady during a day, a little different each day
     outfits = [o for o in outfits if o.key not in skipped]

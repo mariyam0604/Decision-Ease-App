@@ -36,10 +36,19 @@ def _piece(item: WardrobeItem) -> Piece:
     return Piece(id=item.id, kind=item.kind, colour=item.colour, pattern=item.pattern, last_worn=worn)
 
 
-def _card(piece: Piece, photo_ids: set) -> dict:
-    return {"id": piece.id, "label": piece.label, "kind": piece.info.label, "colour": piece.colour,
+def _status(piece: Piece) -> str:
+    """own: saved in the wardrobe. suggested: we're suggesting it. yours: the piece being styled."""
+    if piece.id is None:
+        return "yours"
+    return "own" if piece.id > 0 else "suggested"
+
+
+def _card(piece: Piece, photo_ids: set, modest: bool = False) -> dict:
+    status = _status(piece)
+    return {"status": status, "link": _search_link(COLOURS[piece.colour][0], piece.info.label, modest) if status == "suggested" else None,
+            "id": piece.id if status == "own" else None, "label": piece.label, "kind": piece.info.label, "colour": piece.colour,
             "colour_label": COLOURS[piece.colour][0], "pattern": piece.pattern,
-            "has_photo": piece.id in photo_ids, "category": piece.info.category}
+            "has_photo": status == "own" and piece.id in photo_ids, "category": piece.info.category}
 
 
 def _photo_ids() -> set:
@@ -63,7 +72,8 @@ def _search_link(colour_label: str, kind_label: str, modest: bool) -> str:
 def _outfit_view(outfit, photo_ids: set, style: dict) -> dict:
     return {
         "key": outfit.key, "ids": outfit.ids,
-        "pieces": [{"slot": slot, **_card(p, photo_ids)} for slot, p in outfit.ordered()],
+        "pieces": [{"slot": slot, **_card(p, photo_ids, style["modest"])} for slot, p in outfit.ordered()],
+        "owned_count": sum(1 for p in outfit.pieces.values() if _status(p) == "own"),
         "notes": outfit.notes, "reasons": outfit.reasons[:3],
         "gaps": [{"slot": g.slot, "note": g.note, "colours": g.colours, "kinds": g.kinds,
                   "link": _search_link(g.colours[0], g.kinds[0], style["modest"]) if g.colours and g.kinds else None}
@@ -112,17 +122,15 @@ def pick():
         temp = WEATHER_CHOICES[choice][1]
         summary = f"{WEATHER_CHOICES[choice][0]} weather" + (" with rain" if rain else "")
     items = _items()
-    if not items:
-        flash("Add a piece of clothing first, then we can put outfits together.", "info")
-        return redirect(url_for("wardrobe.add"))
     skipped = [s for s in request.form.get("skipped", "").split(",") if s][:200]
     ctx = _context(style, occasion, temp, rain)
-    outfits = engine.suggest_outfits([_piece(i) for i in items], ctx, skipped=skipped, count=3)
+    outfits = engine.suggest_outfits([_piece(i) for i in items], ctx, skipped=skipped, count=3, fill=True)
     photo_ids = _photo_ids()
     return render_template(
         "wardrobe/result.html", active_page="wardrobe", outfits=[_outfit_view(o, photo_ids, style) for o in outfits],
         occasion=occasion, occasion_label=OCCASIONS[occasion][0], weather_choice=request.form.get("weather", "auto"),
         rain=rain, summary=summary, skipped=",".join(skipped), ran_out=bool(skipped) and not outfits, style=style,
+        have_items=bool(items),
     )
 
 
@@ -260,7 +268,7 @@ def _ideas_page(anchor: Piece, saved_item=None):
         outfits, ideas = [], []
     else:
         modest_note = None
-        outfits = engine.suggest_outfits(owned, ctx, anchor=anchor, count=3)
+        outfits = engine.suggest_outfits(owned, ctx, anchor=anchor, count=3, fill=True)
         # Only show outfits that are actually complete. What's missing is covered by the pairing ideas below.
         outfits = [o for o in outfits if not any(g.slot in ("top", "bottom") for g in o.gaps)]
         ideas = engine.pairing_ideas(anchor, owned, ctx)
@@ -272,9 +280,7 @@ def _ideas_page(anchor: Piece, saved_item=None):
         idea_views.append({"slot": idea["slot"], "colours": idea["colours"], "kinds": idea["kinds"],
                            "owned": [_card(p, photo_ids) for p in idea["owned"]], "have_none": idea["have_none"],
                            "searches": searches})
-    anchor_card = _card(anchor, photo_ids) if anchor.id is not None else {
-        "id": None, "label": anchor.label, "kind": anchor.info.label, "colour": anchor.colour,
-        "colour_label": COLOURS[anchor.colour][0], "pattern": anchor.pattern, "has_photo": False, "category": anchor.info.category}
+    anchor_card = _card(anchor, photo_ids)
     return render_template(
         "wardrobe/ideas.html", active_page="wardrobe", anchor=anchor_card, tips=engine.style_tip(anchor),
         outfits=[_outfit_view(o, photo_ids, style) for o in outfits], ideas=idea_views, saved=saved_item is not None,
@@ -355,6 +361,9 @@ def settings():
             elif action == "use_location" and weather.valid_coordinates(request.form.get("lat"), request.form.get("lon")):
                 place = {"name": "Your location", "lat": round(float(request.form["lat"]), 2), "lon": round(float(request.form["lon"]), 2)}
             save_style(current_user, cultures=cultures, vibes=vibes, modest=modest, place=place)
+            if action == "save":
+                flash("Your style is saved. We'll use it for every outfit.", "success")
+                return redirect(url_for("wardrobe.home"))
             flash("Saved.", "success")
             return redirect(url_for("wardrobe.settings"))
     return render_template("wardrobe/settings.html", active_page="wardrobe", style=style, places=places, searched=searched,

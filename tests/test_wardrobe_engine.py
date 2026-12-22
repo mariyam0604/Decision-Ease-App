@@ -156,3 +156,65 @@ def test_weather_choices():
 def test_shopping_query(modest):
     q = e.shopping_query("Navy", "Shirt", modest)
     assert "navy" in q and "shirt" in q and (("modest" in q) == modest)
+
+
+# ----------------------------------------------- suggestions with no clothes ----
+def test_empty_wardrobe_still_gets_complete_outfits():
+    for occasion in c.OCCASIONS:
+        for temp in (34, 22, 8, 0):
+            outs = e.suggest_outfits([], ctx(temp=temp, occasion=occasion), fill=True)
+            assert len(outs) == 3, (occasion, temp)
+            for o in outs:
+                assert ("top" in o.pieces and "bottom" in o.pieces) or "onepiece" in o.pieces
+                assert "shoes" in o.pieces
+                assert all(p.id < 0 for p in o.pieces.values())
+                assert o.ids == []
+
+
+def test_without_fill_an_empty_wardrobe_gives_nothing():
+    assert e.suggest_outfits([], ctx()) == []
+
+
+def test_filled_suggestions_respect_modest():
+    for temp in (34, 20, 6):
+        for o in e.suggest_outfits([], ctx(temp=temp, modest=True), fill=True):
+            assert all(p.info.modest != "n" for p in o.pieces.values())
+
+
+def test_filled_suggestions_follow_the_chosen_culture():
+    outs = e.suggest_outfits([], ctx(temp=24, occasion="festive", cultures=frozenset({"pakistani"})), fill=True)
+    assert any({p.kind for p in o.pieces.values()} & {"kurta", "shalwar", "shalwar-set", "khussa"} for o in outs)
+
+
+def test_filled_suggestions_fit_the_weather():
+    hot = e.suggest_outfits([], ctx(temp=36), fill=True)
+    cold = e.suggest_outfits([], ctx(temp=1), fill=True)
+    assert all(not {"coat", "puffer"} & {p.kind for p in o.pieces.values()} for o in hot)
+    assert all("outer" in o.pieces or any(p.info.warmth >= 3 for p in o.pieces.values()) for o in cold)
+
+
+def test_owned_pieces_are_preferred_over_suggestions():
+    outs = e.suggest_outfits(WARDROBE, ctx(temp=20), fill=True)
+    assert all(len(o.ids) >= 2 for o in outs[:1])
+
+
+def test_a_suggestion_never_duplicates_an_owned_piece():
+    owned = [P(1, "shirt", "white")]
+    virtual = e.virtual_pieces(ctx(), owned)
+    assert all((p.kind, p.colour) != ("shirt", "white") for p in virtual)
+    assert all(p.id < 0 for p in virtual)
+    assert len({p.id for p in virtual}) == len(virtual)
+
+
+def test_suggestions_are_fast():
+    import time
+    start = time.perf_counter()
+    for temp in (34, 8):
+        e.suggest_outfits(WARDROBE, ctx(temp=temp, cultures=frozenset({"pakistani"})), fill=True)
+    assert time.perf_counter() - start < 3.0
+
+
+def test_anchor_with_fill_gives_complete_outfits():
+    anchor = P(None, "shirt", "navy")
+    outs = e.suggest_outfits([], ctx(temp=20), anchor=anchor, fill=True)
+    assert outs and all("bottom" in o.pieces and "shoes" in o.pieces for o in outs)

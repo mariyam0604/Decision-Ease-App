@@ -180,9 +180,48 @@ def test_pick_gives_outfits_and_never_repeats_skipped_ones(me):
     assert key not in re.findall(r'name="skipped" value="([^"]+)"', again)[:1]
 
 
-def test_pick_with_nothing_asks_for_a_piece(me):
-    r = me.post("/wardrobe/pick", data={}, follow_redirects=True)
-    assert "Add a piece of clothing first" in r.get_data(as_text=True)
+def test_new_person_with_no_clothes_still_gets_a_full_outfit(me):
+    html = me.post("/wardrobe/pick", data={"occasion": "work", "weather": "mild"}).get_data(as_text=True)
+    assert "Wear this today" in html and "Suggested" in html and "Built from what you picked" in html
+    assert "couldn" not in html and "Not enough" not in html
+    assert WardrobeItem.query.count() == 0
+
+
+def test_just_pick_works_the_first_time_for_a_new_person(me):
+    r = me.post("/wardrobe/pick", data={})
+    assert r.status_code == 200 and "Wear this today" in r.get_data(as_text=True)
+
+
+def test_suggested_pieces_are_marked_and_owned_ones_are_used_first(me):
+    add(me, "shirt", "white")
+    add(me, "chinos", "beige")
+    add(me, "loafers", "brown")
+    html = me.post("/wardrobe/pick", data={"occasion": "work", "weather": "mild"}).get_data(as_text=True)
+    assert "In your wardrobe" in html and "We use your clothes first" in html
+
+
+def test_not_this_one_works_without_any_clothes(me):
+    html = me.post("/wardrobe/pick", data={"occasion": "party", "weather": "warm"}).get_data(as_text=True)
+    key = re.search(r'name="skipped" value="([^"]+)"', html).group(1)
+    again = me.post("/wardrobe/pick", data={"occasion": "party", "weather": "warm", "skipped": key}).get_data(as_text=True)
+    assert key not in re.findall(r'name="skipped" value="([^"]+)"', again)[:1]
+
+
+def test_wearing_a_suggested_outfit_saves_nothing_odd(me):
+    html = me.post("/wardrobe/pick", data={}).get_data(as_text=True)
+    ids = re.search(r'name="ids" value="([^"]*)"', html).group(1)
+    assert "-" not in ids
+    assert me.post("/wardrobe/worn", data={"ids": ids}, follow_redirects=True).status_code == 200
+
+
+def test_saving_your_style_goes_back_to_wardrobe(me):
+    r = me.post("/wardrobe/settings", data={"action": "save", "modest": "on"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/wardrobe")
+
+
+def test_choosing_a_place_stays_on_settings(me):
+    r = me.post("/wardrobe/settings", data={"action": "use_location", "lat": "10", "lon": "10"})
+    assert r.headers["Location"].endswith("/wardrobe/settings")
 
 
 def test_junk_filters_do_not_break_pick(me):

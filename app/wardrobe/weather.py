@@ -41,7 +41,7 @@ def valid_coordinates(lat, lon) -> bool:
 
 def _get_json(url: str, params: dict):
     request = urllib.request.Request(url + "?" + urllib.parse.urlencode(params), headers={"User-Agent": "DecisionEase/1.0"})
-    with urllib.request.urlopen(request, timeout=6) as response:
+    with urllib.request.urlopen(request, timeout=3) as response:
         return json.loads(response.read(200_000))
 
 

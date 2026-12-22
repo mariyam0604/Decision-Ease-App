@@ -7,15 +7,14 @@
 <section class="meals-shell wardrobe-shell page-shell">
   <span class="eyebrow">WARDROBE</span>
   <h1>What should I wear?</h1>
-  <p class="meals-lead">We pick from the clothes you own, for today's weather and your day. Or start with one piece and we'll show you what goes with it.</p>
+  <p class="meals-lead">We suggest an outfit for your day, the weather and your style, using your own clothes first. Or start with one piece and we'll show you what goes with it.</p>
 
-  {% if count %}
-  <form method="post" action="{{ url_for('wardrobe.pick') }}" class="pick-form">
+  <form method="post" action="{{ url_for('wardrobe.pick') }}" class="pick-form" data-busy="Finding your outfit…">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button type="submit" class="pick-button">Just pick for me</button>
   </form>
 
-  <form method="post" action="{{ url_for('wardrobe.pick') }}" class="filter-form">
+  <form method="post" action="{{ url_for('wardrobe.pick') }}" class="filter-form" data-busy="Finding your outfit…">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2>Or tell us about your day</h2>
     {{ chip_group('occasion', 'Where are you going?', occasion_options, 'everyday') }}
@@ -24,12 +23,8 @@
     <label class="check"><input type="checkbox" name="rain"> It's raining</label>
     <button type="submit" class="button button-primary button-block">Find my outfit</button>
   </form>
-  {% else %}
-  <div class="empty-card">
-    <h2>Start with one piece</h2>
-    <p>Add a shirt, trousers, a scarf, anything you own. A photo is optional. You don't need to add your whole wardrobe at once.</p>
-    <a class="pick-button pick-link" href="{{ url_for('wardrobe.add') }}">Add my first piece</a>
-  </div>
+  {% if not count %}
+  <p class="basis-note">No clothes added yet? No problem. We'll suggest outfits from what you pick. Add the clothes you own whenever you like and we'll use them first.</p>
   {% endif %}
 
   <nav class="meals-links" aria-label="More ways to use Wardrobe">

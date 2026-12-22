@@ -14,15 +14,18 @@
 
   {% if ran_out or not outfits %}
     <div class="empty-state">
-      <h1>{{ "That's everything for now" if ran_out else "Not enough to make an outfit yet" }}</h1>
-      <p class="meals-lead">{{ "You've seen every outfit we could make today." if ran_out else "Add a few more pieces, like a top, a bottom and shoes, and we can put something together." }}</p>
-      <a class="button button-primary" href="{{ url_for('wardrobe.add') if not ran_out else url_for('wardrobe.home') }}">{{ 'Add a piece' if not ran_out else 'Start again' }}</a>
+      <h1>{{ "That's everything for now" if ran_out else "We couldn't make an outfit from those choices" }}</h1>
+      <p class="meals-lead">{{ "You've seen every outfit we could make today." if ran_out else "Try a different occasion, or turn off Modest in your style settings." }}</p>
+      <a class="button button-primary" href="{{ url_for('wardrobe.home') }}">{{ 'Start again' if ran_out else 'Back to Wardrobe' }}</a>
     </div>
   {% endif %}
 
   {% for o in outfits %}
     {% if loop.first %}
       <h1>Wear this today</h1>
+      <p class="basis-note">
+        {% if have_items %}We use your clothes first and suggest the rest.{% else %}Built from what you picked. Add clothes you own and we'll use them first.{% endif %}
+      </p>
       {{ outfit_card(o, true) }}
       <div class="task-actions">
         <form method="post" action="{{ url_for('wardrobe.worn') }}" class="inline-form">
@@ -30,7 +33,7 @@
           <input type="hidden" name="ids" value="{{ o.ids | join(',') }}">
           <button type="submit" class="button button-primary">I'll wear this</button>
         </form>
-        <form method="post" action="{{ url_for('wardrobe.pick') }}" class="inline-form">
+        <form method="post" action="{{ url_for('wardrobe.pick') }}" class="inline-form" data-busy="Finding another…">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="occasion" value="{{ occasion }}">
           <input type="hidden" name="weather" value="{{ weather_choice }}">

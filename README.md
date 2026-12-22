@@ -192,7 +192,7 @@ Emails from a free address like Gmail may land in spam. A custom domain verified
   upload, 150 pieces and about 30 MB of photos per person. Neon's free plan has 1 GB of storage and 5 GB a month of
   data transfer shared by everything, so if you grow, move photos to object storage (the photo code is in
   `app/wardrobe/images.py` and `routes.py`).
-- **Outfits.** `app/wardrobe/engine.py` is plain rules, no AI: weather, colour harmony, occasion, cultural style, personal
+- **Outfits.** `app/wardrobe/engine.py` is plain rules, no AI. "Just pick for me" works with an empty wardrobe: it suggests pieces that fit the occasion, weather, cultural style, vibe and Modest option, marks them "Suggested" with a search link, and always prefers pieces you own. It uses: weather, colour harmony, occasion, cultural style, personal
   vibe and a modest option. "Style one piece" works for a saved piece or one you only describe.
 - **Style settings** (cultures, vibes, modest, rounded place) are saved encrypted in `wardrobe_profiles`.
 - **Weather** comes from Open-Meteo. Its free plan is for non-commercial use, so you need a paid plan if you charge for

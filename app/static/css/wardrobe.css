@@ -28,6 +28,12 @@
 .piece-name { font-size: 15px; font-weight: 700; line-height: 1.3; }
 .piece-name small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
 
+.tag-own { color: #1D4D36; font-weight: 700; }
+.tag-suggest { color: var(--accent-deep); font-weight: 700; }
+.tag-suggest a { color: inherit; text-decoration: underline; }
+.piece-name small.tag-own, .piece-name small.tag-suggest { margin-top: 2px; font-size: 12px; }
+.basis-note { margin: 4px 0 16px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
 /* Outfits */
 .outfit { margin: 0 0 16px; padding: 20px; background: white; border: 1px solid var(--line); border-radius: 20px; }
 .outfit-main { padding: 24px; background: var(--accent-bg); border-color: #E4C3D0; color: var(--accent-ink); box-shadow: 0 16px 34px #552A4514; }

@@ -69,6 +69,16 @@
     });
   }
 
+  // While we look up the weather and work out an outfit, stop repeat taps and say something is happening.
+  document.querySelectorAll("form[data-busy]").forEach(function (form) {
+    form.addEventListener("submit", function () {
+      var button = form.querySelector("button[type=submit]");
+      if (!button || button.disabled) { return; }
+      var text = form.getAttribute("data-busy");
+      window.setTimeout(function () { button.disabled = true; button.textContent = text; }, 0);
+    });
+  });
+
   document.querySelectorAll("form[data-confirm]").forEach(function (form) {
     form.addEventListener("submit", function (event) {
       if (!window.confirm(form.getAttribute("data-confirm"))) { event.preventDefault(); }

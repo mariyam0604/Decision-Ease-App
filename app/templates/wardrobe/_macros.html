@@ -9,14 +9,16 @@
 {% endmacro %}
 
 {# One piece of clothing: its photo, or a colour block when there is no photo. #}
-{% macro piece(c, small=false) %}
+{% macro piece(c, small=false, tag=false) %}
 <div class="piece {{ 'piece-small' if small }}">
   {% if c.has_photo and c.id %}
     <img class="piece-img" src="{{ url_for('wardrobe.photo', item_id=c.id, size='thumb') }}" alt="{{ c.label }}" loading="lazy" width="96" height="96">
   {% else %}
     <span class="piece-swatch sw-{{ c.colour }}" role="img" aria-label="{{ c.label }}"></span>
   {% endif %}
-  <span class="piece-name">{{ c.label | capitalize }}{% if c.pattern != 'solid' %}<small>{{ c.pattern }}</small>{% endif %}</span>
+  <span class="piece-name">{{ c.label | capitalize }}{% if c.pattern != 'solid' %}<small>{{ c.pattern }}</small>{% endif %}
+    {% if tag and c.status == 'own' %}<small class="tag-own">In your wardrobe</small>
+    {% elif tag and c.status == 'suggested' %}<small class="tag-suggest">Suggested{% if c.link %} · <a href="{{ c.link }}" target="_blank" rel="noopener noreferrer">search online</a>{% endif %}</small>{% endif %}</span>
 </div>
 {% endmacro %}
 
@@ -51,7 +53,7 @@
 {% macro outfit_card(o, first=false) %}
 <article class="outfit {{ 'outfit-main' if first }}">
   <ul class="outfit-pieces">
-    {% for p in o.pieces %}<li><span class="slot-name">{{ p.slot | replace('onepiece', 'dress or set') | replace('wrap', 'scarf') | replace('extra', 'extra') | capitalize }}</span>{{ piece(p) }}</li>{% endfor %}
+    {% for p in o.pieces %}<li><span class="slot-name">{{ p.slot | replace('onepiece', 'dress or set') | replace('wrap', 'scarf') | replace('extra', 'extra') | capitalize }}</span>{{ piece(p, false, true) }}</li>{% endfor %}
   </ul>
   {% if o.reasons %}<ul class="why">{% for r in o.reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
   {% for n in o.notes %}<p class="outfit-note">{{ n }}</p>{% endfor %}
