@@ -131,3 +131,8 @@
 .saved-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .75rem; }
 .saved-item { border: 1px solid rgba(0,0,0,.1); border-radius: 12px; padding: .9rem 1rem; }
 .saved-item h2 { font-size: 1.1rem; margin: 0 0 .15rem; }
+
+/* Prompt shown to people who haven't made an account yet */
+.guest-nudge { margin: 1.5rem 0 0; padding: 1rem 1.1rem; border: 1px dashed var(--border, #c9d8d4); border-radius: 14px; background: rgba(255,255,255,.6); }
+.guest-nudge p { margin: 0 0 .7rem; }
+.guest-nudge .button { margin: 0 .4rem .4rem 0; }

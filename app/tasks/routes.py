@@ -126,8 +126,9 @@ def _mood_options():
 
 # ------------------------------------------------------------- screens ----
 @bp.route("", strict_slashes=False)
-@login_required
 def home():
+    if not current_user.is_authenticated:
+        return render_template("tasks/preview.html", active_page="tasks")
     now = today()
     tasks = _open_tasks()
     infos = [_info(t) for t in tasks]

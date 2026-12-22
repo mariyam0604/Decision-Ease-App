@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_guest.html" import nudge with context %}
 {% from "meals/_card.html" import card with context %}
 {% macro broaden() %}
   {% if filters.cuisine or filters.max_minutes or filters.meal_type %}
@@ -81,5 +82,6 @@
       <a class="button button-primary" href="{{ url_for('meals.pantry') if have else url_for('meals.home') }}">{{ 'Change my ingredients' if have else 'Try different choices' }}</a>
     </div>
   {% endif %}
+  {{ nudge("Like these? Create a free account to save your dietary needs and favourites.") }}
 </section>
 {% endblock %}

@@ -28,7 +28,7 @@ def signup_and_login(app, remember):
 def test_remember_me_survives_a_network_change_and_a_lost_session_cookie():
     app = fresh_app()
     c = signup_and_login(app, remember=True)
-    assert c.get("/tasks").status_code == 200
+    assert c.get("/tasks/all").status_code == 200
     # Wi-Fi to mobile data: a new address, and a slightly different browser string.
     moved = {"headers": {"User-Agent": "Phone/1.0 (in-app)"}, "environ_overrides": {"REMOTE_ADDR": "172.16.9.9"}}
     assert c.get("/tasks", **moved).status_code == 200
@@ -40,9 +40,9 @@ def test_remember_me_survives_a_network_change_and_a_lost_session_cookie():
 def test_without_remember_me_closing_the_browser_logs_out():
     app = fresh_app()
     c = signup_and_login(app, remember=False)
-    assert c.get("/tasks").status_code == 200
+    assert c.get("/tasks/all").status_code == 200
     c.delete_cookie("session")
-    assert c.get("/tasks").status_code == 302
+    assert c.get("/tasks/all").status_code == 302
 
 
 def test_clicking_the_confirmation_link_keeps_you_logged_in():
@@ -53,6 +53,6 @@ def test_clicking_the_confirmation_link_keeps_you_logged_in():
     link = app.extensions["mail_outbox"][0]["text"].split("\n")
     path = "/" + next(l for l in link if l.startswith("http")).split("/", 3)[3]
     assert c.get(path).status_code == 302
-    assert c.get("/tasks").status_code == 200
+    assert c.get("/tasks/all").status_code == 200
     # ...even when the link is opened from another network
     assert c.get("/tasks", environ_overrides={"REMOTE_ADDR": "203.0.113.5"}).status_code == 200

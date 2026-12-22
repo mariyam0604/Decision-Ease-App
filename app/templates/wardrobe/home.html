@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "wardrobe/_macros.html" import head %}
 {% from "tasks/_macros.html" import chip_group %}
+{% from "_guest.html" import nudge with context %}
 {% block title %}Wardrobe · Decision Ease{% endblock %}
 {% block head %}{{ head() }}{% endblock %}
 {% block content %}
@@ -19,22 +20,25 @@
     <h2>Or tell us about your day</h2>
     {{ chip_group('occasion', 'Where are you going?', occasion_options, 'everyday') }}
     {{ chip_group('weather', 'What is the weather like?', weather_options, none, 'Check for me' if has_place else 'Not sure') }}
-    {% if not has_place %}<p class="hint">Add your city in <a href="{{ url_for('wardrobe.settings') }}">style settings</a> and we'll check the weather for you.</p>{% endif %}
+    {% if not has_place and current_user.is_authenticated %}<p class="hint">Add your city in <a href="{{ url_for('wardrobe.settings') }}">style settings</a> and we'll check the weather for you.</p>{% endif %}
     <label class="check"><input type="checkbox" name="rain"> It's raining</label>
     <button type="submit" class="button button-primary button-block">Find my outfit</button>
   </form>
-  {% if not count %}
+  {% if not count and current_user.is_authenticated %}
   <p class="basis-note">No clothes added yet? No problem. We'll suggest outfits from what you pick. Add the clothes you own whenever you like and we'll use them first.</p>
   {% endif %}
 
   <nav class="meals-links" aria-label="More ways to use Wardrobe">
     <a class="button button-outline" href="{{ url_for('wardrobe.style_piece') }}">✨ Style one piece</a>
+    {% if current_user.is_authenticated %}
     <a class="button button-outline" href="{{ url_for('wardrobe.add') }}">＋ Add a piece</a>
     <a class="button button-outline" href="{{ url_for('wardrobe.items') }}">▦ My clothes ({{ count }})</a>
+    {% endif %}
     <a class="button button-outline" href="{{ url_for('wardrobe.settings') }}">⚙ My style</a>
   </nav>
   {% if style.modest or style.cultures or style.vibes %}
     <p class="meals-foot">Your style: {{ ((['modest'] if style.modest else []) + style.cultures + style.vibes) | join(', ') }}.</p>
   {% endif %}
+  {{ nudge("Trying it out? Create a free account to add your own clothes, save your style and get weather for your city.") }}
 </section>
 {% endblock %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_guest.html" import nudge with context %}
 {% from "wardrobe/_macros.html" import head, piece, outfit_card %}
 {% block title %}What goes with it · Decision Ease{% endblock %}
 {% block head %}{{ head() }}{% endblock %}
@@ -41,5 +42,6 @@
   {% endif %}
 
   <p class="meals-foot">Suggestions are style guidelines, not rules. Wear what makes you feel good.</p>
+  {{ nudge("Create a free account to add the clothes you own, and we'll match them to this piece.") }}
 </section>
 {% endblock %}

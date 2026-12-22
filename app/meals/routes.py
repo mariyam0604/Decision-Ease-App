@@ -3,14 +3,15 @@ from dataclasses import replace
 from functools import wraps
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
-from flask_login import current_user, login_required
+from flask_login import current_user
 
 from ..auth.routes import _is_safe_next
 from . import activity
 from .library import library
 from .engine import (ALLERGEN_LABELS, ALLERGENS, MEAL_TYPES, MOODS, Filters, Profile, evaluate_recipe,
                      format_amount, render_steps, suggest)
-from .profile import (ProfileMissing, ProfileUnreadable, load_profile, profile_data, save_profile)
+from ..extensions import limiter
+from .profile import (ProfileMissing, ProfileUnreadable, current_profile, current_profile_data, save_current_profile)
 
 bp = Blueprint("meals", __name__, url_prefix="/meals")
 
@@ -40,13 +41,27 @@ def duration(minutes):
     return f"{hours} h" + (f" {rest} min" if rest else "")
 
 
-def needs_profile(view):
-    """Suggestions are only made once we know the person's dietary needs (even if they are 'none')."""
+def account_only(view):
+    """Favourites and history are saved to an account, so guests are invited to make one."""
     @wraps(view)
-    @login_required
+    def wrapper(*args, **kwargs):
+        if not current_user.is_authenticated:
+            flash("Create a free account to save favourites and see what you've looked at.", "info")
+            return redirect(url_for("auth.register", next=url_for("meals.home")))
+        return view(*args, **kwargs)
+    return wrapper
+
+
+guests_limited = limiter.limit("120 per hour", methods=["POST"], exempt_when=lambda: current_user.is_authenticated)
+
+
+def needs_profile(view):
+    """Suggestions are only made once we know the person's dietary needs (even if they are 'none').
+    This holds for guests too: they answer the question for this visit."""
+    @wraps(view)
     def wrapper(*args, **kwargs):
         try:
-            profile_data(current_user)
+            current_profile_data()
         except ProfileMissing:
             flash("Before we suggest meals, tell us about any dietary needs. You can choose none.", "info")
             back = url_for("meals.home") if request.method == "POST" else request.full_path.rstrip("?")
@@ -152,10 +167,9 @@ def _describe_changes(evaluation) -> list:
 
 # --------------------------------------------------------------- screens ----
 @bp.route("", strict_slashes=False)
-@login_required
 def home():
     try:
-        profile_data(current_user)
+        current_profile_data()
         profile_state = "ok"
     except ProfileMissing:
         profile_state = "missing"
@@ -171,17 +185,19 @@ def home():
 
 
 @bp.route("/pick", methods=["POST"])
+@guests_limited
 @needs_profile
 def pick():
     filters = _filters_from_form(request.form)
     seen = _seen_from_form(request.form)
     have = _have_from_form(request.form)
-    profile = load_profile(current_user)
+    profile = current_profile()
 
     all_recipes = library().recipes()
     candidates = [r for r in all_recipes if r.slug not in seen]
-    extra = {"favorites": frozenset(activity.favorite_slugs(current_user)),
-             "recent": frozenset(activity.recent_slugs(current_user))}
+    member = current_user.is_authenticated
+    extra = {"favorites": frozenset(activity.favorite_slugs(current_user)) if member else frozenset(),
+             "recent": frozenset(activity.recent_slugs(current_user)) if member else frozenset()}
     if have:
         extra.update(pantry=set(have), max_missing=2)
     suggestions = suggest_with_fallback(candidates, profile, filters, count=3, **extra)
@@ -222,6 +238,7 @@ def _back_target(default_endpoint, **values):
 
 
 @bp.route("/favorite/<slug>", methods=["POST"])
+@account_only
 @needs_profile
 def favorite(slug):
     if not SLUG.match(slug) or library().get(slug) is None:
@@ -244,24 +261,27 @@ def _recipe_cards(slugs, profile):
 
 
 @bp.route("/favorites")
+@account_only
 @needs_profile
 def favorites():
-    profile = load_profile(current_user)
+    profile = current_profile()
     return render_template("meals/saved.html", active_page="meals", mode="favorites",
                            cards=_recipe_cards(activity.favorite_slugs(current_user), profile),
                            cuisine_labels=CUISINE_LABELS)
 
 
 @bp.route("/history")
+@account_only
 @needs_profile
 def history():
-    profile = load_profile(current_user)
+    profile = current_profile()
     return render_template("meals/saved.html", active_page="meals", mode="history",
                            cards=_recipe_cards(activity.recent_slugs(current_user, 50), profile),
                            cuisine_labels=CUISINE_LABELS)
 
 
 @bp.route("/history/clear", methods=["POST"])
+@account_only
 @needs_profile
 def clear_history():
     activity.clear_views(current_user)
@@ -277,11 +297,14 @@ def recipe(slug):
     recipe = library().get(slug)
     if recipe is None:
         abort(404)
-    profile = load_profile(current_user)
+    profile = current_profile()
     evaluation = evaluate_recipe(recipe, profile)
-    if evaluation.usable:
-        activity.record_view(current_user, slug)
-    is_favorite = slug in set(activity.favorite_slugs(current_user))
+    if current_user.is_authenticated:
+        if evaluation.usable:
+            activity.record_view(current_user, slug)
+        is_favorite = slug in set(activity.favorite_slugs(current_user))
+    else:
+        is_favorite = False  # guests keep nothing, so nothing is recorded or saved
 
     try:
         servings = int(request.args.get("servings", recipe.servings))
@@ -307,11 +330,10 @@ def recipe(slug):
 
 
 @bp.route("/profile", methods=["GET", "POST"])
-@login_required
 def profile():
     unreadable = False
     try:
-        current = profile_data(current_user)
+        current = current_profile_data()
         exists = True
     except ProfileMissing:
         current, exists = {"halal": False, "vegetarian": False, "strict_allergies": False, "allergies": []}, False
@@ -320,14 +342,14 @@ def profile():
                                        "allergies": []}, True, True
 
     if request.method == "POST":
-        save_profile(
-            current_user,
+        save_current_profile(
             halal=request.form.get("halal") == "on",
             vegetarian=request.form.get("vegetarian") == "on",
             strict_allergies=request.form.get("strict_allergies") == "on",
             allergies=[a for a in request.form.getlist("allergies") if a in ALLERGENS],
         )
-        flash("Saved. We'll use this for every suggestion.", "success")
+        flash("Saved. We'll use this for every suggestion." if current_user.is_authenticated
+              else "Saved for this visit. Create a free account and we'll remember it.", "success")
         target = request.args.get("next", "")
         return redirect(target if _is_safe_next(target) else url_for("meals.home"))
 

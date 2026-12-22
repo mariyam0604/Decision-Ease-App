@@ -59,11 +59,11 @@ def find_combo(low, high):
 
 
 # ------------------------------------------------------------ access ----
-def test_everything_needs_login(client, seeded):
-    for method, url in (("get", "/meals"), ("get", "/meals/profile"), ("get", "/meals/recipe/kheer"),
-                        ("post", "/meals/pick"), ("post", "/meals/profile")):
+def test_saving_things_needs_an_account(client, seeded):
+    for method, url in (("get", "/meals/favorites"), ("get", "/meals/history"),
+                        ("post", "/meals/favorite/kheer"), ("post", "/meals/history/clear")):
         r = getattr(client, method)(url)
-        assert r.status_code == 302 and "/login" in r.headers["Location"], url
+        assert r.status_code == 302 and "/register" in r.headers["Location"], url
 
 
 def test_home_loads_and_asks_for_dietary_needs_first(user_client):

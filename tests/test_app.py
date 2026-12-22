@@ -52,11 +52,16 @@ def test_login_and_logout(client):
     assert b"logged out" in r.data
 
 
-def test_modules_require_login(client):
-    for m in ("meals", "tasks", "wardrobe", "account"):
-        r = client.get(f"/{m}")
+def test_account_pages_require_login(client):
+    for path in ("/account", "/tasks/all"):
+        r = client.get(path)
         assert r.status_code == 302
         assert "/login" in r.headers["Location"]
+
+
+def test_modules_open_to_guests_without_saving_anything(client):
+    for m in ("meals", "tasks", "wardrobe"):
+        assert client.get(f"/{m}").status_code == 200
 
 
 def test_modules_open_when_logged_in(client):
@@ -158,3 +163,25 @@ def test_production_refuses_to_start_without_secret_key(monkeypatch):
 
     with pytest.raises(RuntimeError):
         create_app(NoKey)
+
+
+def test_postgres_urls_use_psycopg2_driver(monkeypatch):
+    import importlib
+
+    from app import config
+
+    for given in (
+        "postgres://u:p@host/db",
+        "postgresql://u:p@host/db?sslmode=require&channel_binding=require",
+    ):
+        monkeypatch.setenv("DATABASE_URL", given)
+        importlib.reload(config)
+        assert config.Config.SQLALCHEMY_DATABASE_URI.startswith("postgresql+psycopg2://")
+        # The driver must really be importable, or the deploy would crash on startup.
+        from sqlalchemy import create_engine
+
+        create_engine(config.Config.SQLALCHEMY_DATABASE_URI)
+
+    monkeypatch.delenv("DATABASE_URL")
+    importlib.reload(config)
+    assert config.Config.SQLALCHEMY_DATABASE_URI.startswith("sqlite")

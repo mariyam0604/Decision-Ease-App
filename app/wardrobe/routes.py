@@ -4,6 +4,7 @@ from flask import (Blueprint, Response, abort, flash, redirect, render_template,
 from flask_login import current_user, login_required
 from sqlalchemy import func
 
+from .. import guest
 from ..extensions import db, limiter
 from ..meals.routes import MOOD_LABELS  # noqa: F401  (kept for a shared look)
 from . import engine, images, weather
@@ -20,7 +21,17 @@ MAX_PHOTO_BYTES_PER_PERSON = 30 * 1024 * 1024
 
 
 # ------------------------------------------------------------- helpers ----
+def _style() -> dict:
+    """Style choices: saved (encrypted) for members, this-visit-only for guests."""
+    return load_style(current_user) if current_user.is_authenticated else guest.get_style()
+
+
+guests_limited = limiter.limit("60 per hour", methods=["POST"], exempt_when=lambda: current_user.is_authenticated)
+
+
 def _items() -> list:
+    if not current_user.is_authenticated:
+        return []  # guests have no saved clothes
     return WardrobeItem.query.filter_by(user_id=current_user.id).order_by(WardrobeItem.id).all()
 
 
@@ -52,6 +63,8 @@ def _card(piece: Piece, photo_ids: set, modest: bool = False) -> dict:
 
 
 def _photo_ids() -> set:
+    if not current_user.is_authenticated:
+        return set()
     return {row[0] for row in db.session.query(WardrobePhoto.item_id).filter_by(user_id=current_user.id)}
 
 
@@ -94,18 +107,17 @@ def _options() -> dict:
 
 # --------------------------------------------------------------- screens ----
 @bp.route("", strict_slashes=False)
-@login_required
 def home():
     items = _items()
-    style = load_style(current_user)
+    style = _style()
     return render_template("wardrobe/home.html", active_page="wardrobe", count=len(items), style=style,
                            has_place=bool(style["place"]), **_options())
 
 
 @bp.route("/pick", methods=["POST"])
-@login_required
+@guests_limited
 def pick():
-    style = load_style(current_user)
+    style = _style()
     occasion = _clean(request.form.get("occasion"), OCCASIONS, "everyday")
     choice = _clean(request.form.get("weather"), set(WEATHER_CHOICES) | {"auto"}, "auto")
     rain = request.form.get("rain") == "on"
@@ -260,7 +272,7 @@ _BY_LABEL = {v[0]: k for k, v in COLOURS.items()}
 
 
 def _ideas_page(anchor: Piece, saved_item=None):
-    style = load_style(current_user)
+    style = _style()
     occasion = _clean(request.values.get("occasion"), OCCASIONS, "everyday")
     choice = _clean(request.values.get("weather"), WEATHER_CHOICES, "mild")
     ctx = _context(style, occasion, WEATHER_CHOICES[choice][1], request.values.get("rain") == "on")
@@ -309,7 +321,7 @@ def ideas(item_id):
 
 
 @bp.route("/style", methods=["GET", "POST"])
-@login_required
+@guests_limited
 def style_piece():
     """Ideas for a piece the person doesn't want to save, or doesn't own yet."""
     if request.method == "POST":
@@ -322,8 +334,10 @@ def style_piece():
 
 
 @bp.route("/worn", methods=["POST"])
-@login_required
 def worn():
+    if not current_user.is_authenticated:  # nothing is remembered for guests
+        flash("Enjoy your day. Create a free account and we'll remember what you wore.", "success")
+        return redirect(url_for("wardrobe.home"))
     ids = []
     for raw in request.form.get("ids", "").split(",")[:12]:
         try:
@@ -340,10 +354,9 @@ def worn():
 
 # -------------------------------------------------------------- settings ----
 @bp.route("/settings", methods=["GET", "POST"])
-@login_required
 @limiter.limit("40 per hour", methods=["POST"])
 def settings():
-    style = load_style(current_user)
+    style = _style()
     places = []
     searched = ""
     if request.method == "POST":
@@ -353,6 +366,15 @@ def settings():
         modest = request.form.get("modest") == "on"
         shop = _clean(request.form.get("shop"), SHOP_CHOICES, "any")
         place = style["place"]
+        if not current_user.is_authenticated:
+            # Guests choose a look for this visit only. City search and weather need an account, because
+            # they call outside services and keep a place.
+            if action != "save":
+                flash("Create a free account to check the weather for your city.", "info")
+                return redirect(url_for("wardrobe.settings"))
+            guest.set_style(cultures=cultures, vibes=vibes, modest=modest, shop=shop)
+            flash("Saved for this visit. Create a free account and we'll remember it.", "success")
+            return redirect(url_for("wardrobe.home"))
         if action == "search":
             searched = " ".join(request.form.get("city", "").split())[:80]
             places = weather.search_places(searched)
@@ -379,4 +401,4 @@ def settings():
             return redirect(url_for("wardrobe.settings"))
     return render_template("wardrobe/settings.html", active_page="wardrobe", style=style, places=places, searched=searched,
                            cultures=[(k, v[0], v[3]) for k, v in CULTURES.items()], vibes=list(VIBES.items()),
-                           shop_options=list(SHOP_CHOICES.items()))
+                           shop_options=list(SHOP_CHOICES.items()), is_guest=not current_user.is_authenticated)

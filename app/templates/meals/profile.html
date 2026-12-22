@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% from "_guest.html" import nudge with context %}
 {% block title %}Your dietary needs · Decision Ease{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">{% endblock %}
 {% block content %}
 <section class="auth-shell page-shell">
   <div class="auth-card auth-card-wide">
     <h1>Your dietary needs</h1>
-    <p class="auth-lead">We use this for every meal suggestion. You can change it any time. Choose nothing if you have no restrictions.</p>
+    <p class="auth-lead">We use this for every meal suggestion. You can change it any time. Choose nothing if you have no restrictions.{% if not current_user.is_authenticated %} Without an account this is kept for this visit only.{% endif %}</p>
 
     {% if unreadable %}
       <div class="notice-box notice-warn">We couldn't read what you saved before, so please set it again. We won't guess where allergies are concerned.</div>
@@ -40,6 +41,7 @@
       <button type="submit" class="button button-primary button-block">{{ 'Save changes' if exists else 'Save and continue' }}</button>
     </form>
     <p class="privacy-note">These choices count as sensitive personal information, so they're encrypted before they're saved. You can download or delete them from your account page.</p>
+    {{ nudge("Create a free account and we'll remember this, so you only answer once.") }}
   </div>
 </section>
 {% endblock %}

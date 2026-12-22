@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from datetime import datetime, timezone
 
-from .. import mailer
+from .. import guest, mailer
 from ..extensions import db, limiter
 from ..models import User
 from . import bp
@@ -55,15 +55,21 @@ def register():
                 db.session.rollback()
                 form.email.errors.append("That email already has an account. Try logging in.")
             else:
+                carried = guest.take_all()  # what they chose before signing up, so it isn't lost
                 session.clear()
                 login_user(user)
+                try:
+                    guest.apply_to(user, carried)
+                except Exception:  # never let a leftover guest choice block a new account
+                    db.session.rollback()
                 if mailer.enabled():
                     send_verification(user)
                     flash(f"Welcome, {user.display_name}. Your account is ready. "
                           "We've emailed you a link to confirm your address.", "success")
                 else:
                     flash(f"Welcome, {user.display_name}. Your account is ready.", "success")
-                return redirect(url_for("main.home"))
+                target = request.args.get("next", "")
+                return redirect(target if _is_safe_next(target) else url_for("main.home"))
     return render_template("auth/register.html", form=form, active_page="account")
 
 

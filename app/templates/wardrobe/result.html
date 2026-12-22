@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_guest.html" import nudge with context %}
 {% from "wardrobe/_macros.html" import head, outfit_card %}
 {% block title %}Your outfit · Decision Ease{% endblock %}
 {% block head %}{{ head() }}{% endblock %}
@@ -54,5 +55,6 @@
       </div>
     {% endif %}
   {% endfor %}
+  {{ nudge("Like this? Create a free account to add your own clothes, so we can build outfits around them.") }}
 </section>
 {% endblock %}

@@ -1,0 +1,10 @@
+{# A gentle prompt for people who aren't logged in. Links come back to the same page after sign-up. #}
+{% macro nudge(text) %}
+{% if not current_user.is_authenticated %}
+<aside class="guest-nudge" aria-label="Create a free account">
+  <p>{{ text }}</p>
+  <a class="button button-small button-primary" href="{{ url_for('auth.register', next=request.path) }}">Create a free account</a>
+  <a class="button button-small button-outline" href="{{ url_for('auth.login', next=request.path) }}">Log in</a>
+</aside>
+{% endif %}
+{% endmacro %}

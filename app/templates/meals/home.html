@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_guest.html" import nudge with context %}
 {% block title %}Meals · Decision Ease{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">{% endblock %}
 
@@ -54,12 +55,15 @@
 
   <nav class="meals-links" aria-label="More ways to use Meals">
     <a class="button button-outline" href="{{ url_for('meals.pantry') }}">🥕 Cook with what I have</a>
+    {% if current_user.is_authenticated %}
     <a class="button button-outline" href="{{ url_for('meals.favorites') }}">★ My favourites</a>
     <a class="button button-outline" href="{{ url_for('meals.history') }}">🕘 Recently viewed</a>
+    {% endif %}
   </nav>
 
   <p class="meals-foot">
-    {% if profile_state == 'ok' %}Your dietary needs are saved. <a href="{{ url_for('meals.profile') }}">Change them</a>{% endif %}
+    {% if profile_state == 'ok' %}Your dietary needs are {{ 'saved' if current_user.is_authenticated else 'set for this visit' }}. <a href="{{ url_for('meals.profile') }}">Change them</a>{% endif %}
   </p>
+  {{ nudge("Create a free account to save your dietary needs, keep favourites and skip meals you've already seen.") }}
 </section>
 {% endblock %}

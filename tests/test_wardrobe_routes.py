@@ -44,12 +44,12 @@ def fill(client):
 
 
 # --------------------------------------------------------------- access ----
-def test_everything_needs_login(client):
-    for path in ("/wardrobe", "/wardrobe/items", "/wardrobe/add", "/wardrobe/style", "/wardrobe/settings",
+def test_saving_pieces_needs_login(client):
+    for path in ("/wardrobe/items", "/wardrobe/add",
                  "/wardrobe/items/1/edit", "/wardrobe/items/1/style", "/wardrobe/photo/1/thumb"):
         r = client.get(path)
         assert r.status_code == 302 and "/login" in r.headers["Location"], path
-    for path in ("/wardrobe/pick", "/wardrobe/add", "/wardrobe/worn", "/wardrobe/items/1/delete", "/wardrobe/settings"):
+    for path in ("/wardrobe/add", "/wardrobe/items/1/delete"):
         r = client.post(path)
         assert r.status_code == 302 and "/login" in r.headers["Location"], path
 

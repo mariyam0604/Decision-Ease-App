@@ -182,6 +182,26 @@ wsgi.py              entry point used by the server
 Emails from a free address like Gmail may land in spam. A custom domain verified with Brevo is better when you launch.
 
 
+## Guest mode: trying it without an account
+
+Anyone can open Meals and Wardrobe and get suggestions without signing up. Saving things needs an account.
+
+| | Guest | Account |
+|---|---|---|
+| Wardrobe: "Just pick for me", tell us about your day, style one piece | Yes | Yes |
+| Wardrobe: your own clothes and photos, weather for your city | No | Yes |
+| Meals: pick, filters, recipes, "cook with what I have" | Yes, after answering the dietary question | Yes |
+| Meals: saved dietary needs, favourites, recently viewed | No | Yes |
+| Tasks | A preview page only | Everything |
+
+How it works:
+- A guest's dietary needs and style live only in the signed session cookie in their own browser. **Nothing about a guest is written to the database.** The cookie ends when the browser closes, so a guest answers the dietary question again next visit. Meals still never suggests anything before that question is answered.
+- Everything read back from the cookie is validated again, because a cookie is user-controlled data.
+- If a guest signs up, their dietary needs and style choices are saved to the new account (encrypted).
+- Guests get no weather or city lookup, because those call an outside service. They pick the weather with the buttons.
+- Guest-only rate limits apply to the pick forms (Meals 120 per hour, Wardrobe 60 per hour), on top of the app-wide limit. They are kept in memory, like the login limits.
+- Sign-up and log-in pages accept `?next=` so people return to the page they came from.
+
 ## Wardrobe: how it works
 
 - **Pieces.** Each piece of clothing is a kind (shirt, kurta, jeans...), a main colour and a pattern. A photo is optional.

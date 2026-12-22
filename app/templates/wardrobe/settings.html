@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "wardrobe/_macros.html" import head %}
 {% from "tasks/_macros.html" import chip_group %}
+{% from "_guest.html" import nudge with context %}
 {% block title %}My style · Decision Ease{% endblock %}
 {% block head %}{{ head() }}{% endblock %}
 {% block content %}
@@ -8,7 +9,7 @@
   <a class="back-link" href="{{ url_for('wardrobe.home') }}">← Back to Wardrobe</a>
   <span class="eyebrow">MY STYLE</span>
   <h1>How do you like to dress?</h1>
-  <p class="meals-lead">Pick as many as you like, or none. These are gentle preferences, not rules. They're saved encrypted.</p>
+  <p class="meals-lead">Pick as many as you like, or none. These are gentle preferences, not rules. {% if current_user.is_authenticated %}They're saved encrypted.{% else %}Without an account they're kept for this visit only.{% endif %}</p>
   <form method="post" class="filter-form" id="style-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ chip_group('shop', 'What do you usually wear?', shop_options, style.shop) }}
@@ -34,6 +35,7 @@
 
     <button type="submit" name="action" value="save" class="button button-primary button-block">Save my style</button>
 
+    {% if current_user.is_authenticated %}
     <h2 class="place-title">Weather location</h2>
     {% if style.place %}
       <p>We check the weather for <strong>{{ style.place.name }}</strong>.
@@ -58,6 +60,8 @@
       </fieldset>
     {% endif %}
     <p class="hint">Weather comes from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
+    {% endif %}
   </form>
+  {{ nudge("Create a free account and we'll remember your style, and check the weather for your city.") }}
 </section>
 {% endblock %}

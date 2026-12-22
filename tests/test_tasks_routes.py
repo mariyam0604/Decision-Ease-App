@@ -33,7 +33,8 @@ def rows():
 
 # --------------------------------------------------------------- access ----
 def test_everything_needs_login(client):
-    for path in ("/tasks", "/tasks/all", "/tasks/done", "/tasks/calendar.ics", "/tasks/1/edit", "/tasks/1/calendar.ics"):
+    assert client.get("/tasks").status_code == 200  # guests see a preview page
+    for path in ("/tasks/all", "/tasks/done", "/tasks/calendar.ics", "/tasks/1/edit", "/tasks/1/calendar.ics"):
         r = client.get(path)
         assert r.status_code == 302 and "/login" in r.headers["Location"], path
     for path in ("/tasks/add", "/tasks/pick", "/tasks/1/done", "/tasks/1/delete", "/tasks/1/reopen", "/tasks/done/clear"):

@@ -49,3 +49,36 @@ def save_profile(user, *, halal, vegetarian, strict_allergies, allergies) -> Non
     else:
         user.diet_profile.data_enc = token
     db.session.commit()
+
+
+# ---- who is asking? A logged-in person's needs come from the database, a guest's from their session ----
+def current_profile_data() -> dict:
+    """Dietary needs for whoever is using the app. Raises ProfileMissing / ProfileUnreadable."""
+    from flask_login import current_user
+
+    from .. import guest
+
+    if current_user.is_authenticated:
+        return profile_data(current_user)
+    saved = guest.get_diet()
+    if saved is None:
+        raise ProfileMissing()
+    return saved
+
+
+def current_profile() -> Profile:
+    data = current_profile_data()
+    return Profile(halal=data["halal"], vegetarian=data["vegetarian"],
+                   allergies=frozenset(data["allergies"]), strict_allergies=data["strict_allergies"])
+
+
+def save_current_profile(*, halal, vegetarian, strict_allergies, allergies) -> None:
+    from flask_login import current_user
+
+    from .. import guest
+
+    if current_user.is_authenticated:
+        save_profile(current_user, halal=halal, vegetarian=vegetarian,
+                     strict_allergies=strict_allergies, allergies=allergies)
+    else:
+        guest.set_diet(halal=halal, vegetarian=vegetarian, strict_allergies=strict_allergies, allergies=allergies)

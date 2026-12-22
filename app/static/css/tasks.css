@@ -67,3 +67,7 @@
   .task-card-main { padding: 22px; }
   .heads-up-row { flex-direction: column; align-items: flex-start; }
 }
+
+.steps-list { padding-left: 1.2rem; display: grid; gap: .5rem; }
+.preview-boxes { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.preview-boxes li { padding: .7rem .9rem; border-radius: 12px; background: rgba(255,255,255,.7); border: 1px solid var(--border, #d8e3df); }

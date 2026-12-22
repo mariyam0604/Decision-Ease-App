@@ -170,12 +170,12 @@ def test_unknown_and_known_emails_get_the_same_answer(app, client):
 def test_resetting_logs_out_every_other_device():
     app = fresh_app()
     phone = logged_in(app)
-    assert phone.get("/tasks").status_code == 200
+    assert phone.get("/tasks/all").status_code == 200
     laptop = app.test_client()
     laptop.post("/forgot-password", data={"email": "sara@example.com"})
     link = path_of(link_in(outbox(app)[-1]))
     laptop.post(link, data={"password": NEW_PASSWORD, "confirm": NEW_PASSWORD})
-    r = phone.get("/tasks")
+    r = phone.get("/tasks/all")
     assert r.status_code == 302 and "/login" in r.headers["Location"]
 
 
@@ -183,12 +183,12 @@ def test_changing_the_password_logs_out_others_but_not_this_device():
     app = fresh_app()
     phone, laptop = logged_in(app), app.test_client()
     login(laptop)
-    assert laptop.get("/tasks").status_code == 200
+    assert laptop.get("/tasks/all").status_code == 200
     r = phone.post("/account/password", data={"current": GOOD_PASSWORD, "password": NEW_PASSWORD, "confirm": NEW_PASSWORD},
                    follow_redirects=True)
     assert b"Password changed" in r.data
-    assert phone.get("/tasks").status_code == 200                 # still logged in here
-    assert laptop.get("/tasks").status_code == 302                # signed out there
+    assert phone.get("/tasks/all").status_code == 200                 # still logged in here
+    assert laptop.get("/tasks/all").status_code == 302                # signed out there
 
 
 def test_change_password_needs_the_right_current_password(app, client):
@@ -205,7 +205,7 @@ def test_old_style_sessions_from_before_this_update_still_work(app, client):
     register(client)
     with client.session_transaction() as s:
         s["_user_id"] = str(User.query.one().id)  # the old format: just the number
-    assert client.get("/tasks").status_code == 200
+    assert client.get("/tasks/all").status_code == 200
 
 
 def test_forgot_password_link_is_on_the_login_page(client):
@@ -219,7 +219,7 @@ def test_everything_still_works_without_email_set_up():
     assert outbox(app) == []
     page = c.get("/").get_data(as_text=True)
     assert "Please confirm your email" not in page
-    assert c.get("/tasks").status_code == 200
+    assert c.get("/tasks/all").status_code == 200
     assert "Forgot your password?" not in app.test_client().get("/login").get_data(as_text=True)
     r = app.test_client().get("/forgot-password")
     assert b"isn't switched on" in r.data or b"isn&#39;t switched on" in r.data
