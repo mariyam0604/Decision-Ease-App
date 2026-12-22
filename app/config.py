@@ -30,7 +30,7 @@ class Config:
     PERMANENT_SESSION_LIFETIME = timedelta(days=14)
 
     WTF_CSRF_TIME_LIMIT = 3600
-    MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB request limit (for future uploads)
+    MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 MB request limit (photos are checked again at 8 MB)
     DATA_ENCRYPTION_KEY = os.environ.get("DATA_ENCRYPTION_KEY", "")
 
     # Email (password reset and verification). Sent through Brevo's HTTPS API, because Render's free

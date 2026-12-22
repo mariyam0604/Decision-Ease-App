@@ -181,3 +181,21 @@ wsgi.py              entry point used by the server
 
 Emails from a free address like Gmail may land in spam. A custom domain verified with Brevo is better when you launch.
 
+
+## Wardrobe: how it works
+
+- **Pieces.** Each piece of clothing is a kind (shirt, kurta, jeans...), a main colour and a pattern. A photo is optional.
+  There is no free-text field, so nothing personal ends up in the clothes list.
+- **Photos.** Uploaded photos are checked, shrunk to at most 1000 px, turned into WebP and stripped of all metadata
+  (including location). They are stored in the database (`wardrobe_photos`), kept apart from the item rows so lists never
+  load image bytes. They are only served to their owner, with `Cache-Control: private` and an ETag. Limits: 8 MB per
+  upload, 150 pieces and about 30 MB of photos per person. Neon's free plan has 1 GB of storage and 5 GB a month of
+  data transfer shared by everything, so if you grow, move photos to object storage (the photo code is in
+  `app/wardrobe/images.py` and `routes.py`).
+- **Outfits.** `app/wardrobe/engine.py` is plain rules, no AI: weather, colour harmony, occasion, cultural style, personal
+  vibe and a modest option. "Style one piece" works for a saved piece or one you only describe.
+- **Style settings** (cultures, vibes, modest, rounded place) are saved encrypted in `wardrobe_profiles`.
+- **Weather** comes from Open-Meteo. Its free plan is for non-commercial use, so you need a paid plan if you charge for
+  the app. If it can't be reached, the app assumes a mild day.
+- **Shopping.** For now these are web search links, not product listings.
+- The rules are style guidelines that I have not tested with real people. Tell me which suggestions feel off.

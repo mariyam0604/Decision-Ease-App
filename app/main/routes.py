@@ -16,28 +16,9 @@ from ..auth.forms import ChangePasswordForm, DeleteAccountForm
 from ..extensions import db, limiter
 from . import bp
 
-MODULES = {
-    "wardrobe": {
-        "name": "Wardrobe",
-        "emoji": "👗",
-        "kicker": "COMING LAST",
-        "description": "Put together an outfit that feels right for your day.",
-        "status": "Coming soon",
-        "details": "Add the clothes you own and get outfits for the weather, the occasion and your mood.",
-    },
-}
-
-
 @bp.route("/")
 def home():
     return render_template("index.html", active_page="home")
-
-
-@bp.route("/<any(wardrobe):module>")
-@login_required
-def module(module):
-    info = MODULES[module]
-    return render_template("module.html", active_page=module, info=info)
 
 
 # ---------------------------------------------------------------- account ----

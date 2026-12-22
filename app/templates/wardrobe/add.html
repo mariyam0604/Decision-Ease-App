@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "wardrobe/_macros.html" import head, piece_fields %}
+{% block title %}{{ 'Edit piece' if item else 'Add a piece' }} · Decision Ease{% endblock %}
+{% block head %}{{ head() }}{% endblock %}
+{% block content %}
+<section class="meals-shell wardrobe-shell page-shell">
+  <a class="back-link" href="{{ url_for('wardrobe.items' if item else 'wardrobe.home') }}">← Back</a>
+  <span class="eyebrow">{{ 'EDIT' if item else 'ADD' }}</span>
+  <h1>{{ 'Edit this piece' if item else 'Add a piece' }}</h1>
+  <form method="post" enctype="multipart/form-data" class="filter-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="photo">Photo (optional)</label>
+      <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" data-photo-input>
+      <img class="photo-preview" data-photo-preview alt="" hidden>
+      <p class="hint">Only you can see your photos. We shrink them and remove hidden location data.</p>
+      {% if item and has_photo %}
+        <img class="photo-preview" src="{{ url_for('wardrobe.photo', item_id=item.id, size='display') }}" alt="Current photo" width="200">
+        <label class="check"><input type="checkbox" name="remove_photo"> Remove the current photo</label>
+      {% endif %}
+    </div>
+    {{ piece_fields(form, kind_groups, colours, patterns) }}
+    <button type="submit" class="button button-primary button-block">{{ 'Save' if item else 'Add and show what goes with it' }}</button>
+  </form>
+</section>
+{% endblock %}

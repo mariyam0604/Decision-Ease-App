@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}That file is too big · Decision Ease{% endblock %}
+{% block content %}
+<section class="auth-shell page-shell">
+  <div class="auth-card">
+    <h1>That file is too big</h1>
+    <p class="auth-lead">Photos need to be under 8 MB. Try a smaller photo, or take a new one.</p>
+    <a class="button button-primary" href="{{ url_for('wardrobe.add') }}">Back to adding a piece</a>
+  </div>
+</section>
+{% endblock %}

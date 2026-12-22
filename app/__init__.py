@@ -66,11 +66,14 @@ def create_app(config_object=None):
     from .meals.routes import bp as meals_bp
     from .tasks import models as _task_models  # noqa: F401  (registers the tables)
     from .tasks.routes import bp as tasks_bp
+    from .wardrobe import models as _wardrobe_models  # noqa: F401  (registers the tables)
+    from .wardrobe.routes import bp as wardrobe_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(meals_bp)
     app.register_blueprint(tasks_bp)
+    app.register_blueprint(wardrobe_bp)
     meal_library.init_app(app)
     app.cli.add_command(meals_cli)
 
@@ -90,6 +93,10 @@ def register_error_handlers(app):
     @app.errorhandler(404)
     def not_found(_e):
         return render_template("errors/404.html"), 404
+
+    @app.errorhandler(413)
+    def too_large(_e):
+        return render_template("errors/413.html"), 413
 
     @app.errorhandler(429)
     def too_many(_e):

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "wardrobe/_macros.html" import head %}
+{% block title %}My style · Decision Ease{% endblock %}
+{% block head %}{{ head() }}{% endblock %}
+{% block content %}
+<section class="meals-shell wardrobe-shell page-shell">
+  <a class="back-link" href="{{ url_for('wardrobe.home') }}">← Back to Wardrobe</a>
+  <span class="eyebrow">MY STYLE</span>
+  <h1>How do you like to dress?</h1>
+  <p class="meals-lead">Pick as many as you like, or none. These are gentle preferences, not rules. They're saved encrypted.</p>
+  <form method="post" class="filter-form" id="style-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset class="choice-group">
+      <legend>Cultural style</legend>
+      <div class="chips">
+        {% for slug, label, tip in cultures %}
+          <label class="chip"><input type="checkbox" name="cultures" value="{{ slug }}" {{ 'checked' if slug in style.cultures }}><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+      <p class="hint">Inspired by these styles. We suggest their typical colours and pieces.</p>
+    </fieldset>
+    <fieldset class="choice-group">
+      <legend>Personal vibe</legend>
+      <div class="chips">
+        {% for slug, label in vibes %}
+          <label class="chip"><input type="checkbox" name="vibes" value="{{ slug }}" {{ 'checked' if slug in style.vibes }}><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <label class="check"><input type="checkbox" name="modest" {{ 'checked' if style.modest }}> <strong>Modest.</strong> Covered arms and legs, loose fit, layers.</label>
+
+    <button type="submit" name="action" value="save" class="button button-primary button-block">Save my style</button>
+
+    <h2 class="place-title">Weather location</h2>
+    {% if style.place %}
+      <p>We check the weather for <strong>{{ style.place.name }}</strong>.
+        <button type="submit" name="action" value="clear_place" class="link-button">Remove</button></p>
+    {% else %}
+      <p class="hint">Optional. We only keep a rounded place, never your exact position.</p>
+    {% endif %}
+    <div class="field">
+      <label for="city">Search for your city</label>
+      <input id="city" name="city" type="text" maxlength="80" value="{{ searched }}" autocomplete="off">
+    </div>
+    <button type="submit" name="action" value="search" class="button button-outline">Search</button>
+    <button type="button" class="button button-outline" data-use-location hidden>Use my location</button>
+    <input type="hidden" name="lat" value=""><input type="hidden" name="lon" value="">
+    {% if places %}
+      <fieldset class="choice-group place-results">
+        <legend>Which one?</legend>
+        {% for p in places %}
+          <label class="check"><input type="radio" name="place" value="{{ p.lat }}|{{ p.lon }}|{{ p.name }}" {{ 'checked' if loop.first }}> {{ p.name }}</label>
+        {% endfor %}
+        <button type="submit" name="action" value="choose_place" class="button button-primary">Use this place</button>
+      </fieldset>
+    {% endif %}
+    <p class="hint">Weather comes from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
+  </form>
+</section>
+{% endblock %}

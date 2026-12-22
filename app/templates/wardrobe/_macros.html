@@ -1,0 +1,66 @@
+{# Shared pieces for the Wardrobe screens. #}
+{% from "tasks/_macros.html" import chip_group, action %}
+
+{% macro head() %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/meals.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tasks.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/wardrobe.css') }}">
+<script src="{{ url_for('static', filename='js/wardrobe.js') }}" defer></script>
+{% endmacro %}
+
+{# One piece of clothing: its photo, or a colour block when there is no photo. #}
+{% macro piece(c, small=false) %}
+<div class="piece {{ 'piece-small' if small }}">
+  {% if c.has_photo and c.id %}
+    <img class="piece-img" src="{{ url_for('wardrobe.photo', item_id=c.id, size='thumb') }}" alt="{{ c.label }}" loading="lazy" width="96" height="96">
+  {% else %}
+    <span class="piece-swatch sw-{{ c.colour }}" role="img" aria-label="{{ c.label }}"></span>
+  {% endif %}
+  <span class="piece-name">{{ c.label | capitalize }}{% if c.pattern != 'solid' %}<small>{{ c.pattern }}</small>{% endif %}</span>
+</div>
+{% endmacro %}
+
+{# The kind / colour / pattern fields, used when adding, editing and styling one piece. #}
+{% macro piece_fields(form, kind_groups, colours, patterns) %}
+<div class="field">
+  <label for="kind">What is it?</label>
+  <select id="kind" name="kind" required>
+    <option value="">Choose…</option>
+    {% for group_label, kinds in kind_groups %}
+      <optgroup label="{{ group_label }}">
+        {% for k in kinds %}<option value="{{ k.slug }}" {{ 'selected' if form.get('kind') == k.slug }}>{{ k.label }}</option>{% endfor %}
+      </optgroup>
+    {% endfor %}
+  </select>
+</div>
+<fieldset class="choice-group">
+  <legend>Main colour</legend>
+  <div class="chips colour-chips" data-colour-chips>
+    {% for slug, label, hex in colours %}
+      <label class="chip chip-colour">
+        <input type="radio" name="colour" value="{{ slug }}" data-hex="{{ hex }}" {{ 'checked' if form.get('colour') == slug }} required>
+        <span><i class="dot sw-{{ slug }}"></i>{{ label }}</span>
+      </label>
+    {% endfor %}
+  </div>
+  <p class="colour-guess" data-colour-guess hidden></p>
+</fieldset>
+{{ chip_group('pattern', 'Pattern', patterns, form.get('pattern') or 'solid') }}
+{% endmacro %}
+
+{% macro outfit_card(o, first=false) %}
+<article class="outfit {{ 'outfit-main' if first }}">
+  <ul class="outfit-pieces">
+    {% for p in o.pieces %}<li><span class="slot-name">{{ p.slot | replace('onepiece', 'dress or set') | replace('wrap', 'scarf') | replace('extra', 'extra') | capitalize }}</span>{{ piece(p) }}</li>{% endfor %}
+  </ul>
+  {% if o.reasons %}<ul class="why">{% for r in o.reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+  {% for n in o.notes %}<p class="outfit-note">{{ n }}</p>{% endfor %}
+  {% for g in o.gaps %}
+    <div class="gap">
+      <p><strong>{{ g.note }}</strong></p>
+      {% if g.colours %}<p>Look for: {{ g.colours[:3] | join(', ') | lower }} {{ g.kinds[0] | lower if g.kinds }}.</p>{% endif %}
+      {% if g.link %}<a class="button button-small button-outline" href="{{ g.link }}" target="_blank" rel="noopener noreferrer">Search online</a>{% endif %}
+    </div>
+  {% endfor %}
+</article>
+{% endmacro %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "wardrobe/_macros.html" import head, outfit_card %}
+{% block title %}Your outfit · Decision Ease{% endblock %}
+{% block head %}{{ head() }}{% endblock %}
+{% block content %}
+<section class="meals-shell wardrobe-shell page-shell">
+  <a class="back-link" href="{{ url_for('wardrobe.home') }}">← Back to Wardrobe</a>
+  <span class="eyebrow">YOUR OUTFIT</span>
+  <div class="filter-summary">
+    <span>{{ occasion_label }}</span>
+    {% if summary %}<span>{{ summary }}</span>{% endif %}
+    {% if style.modest %}<span>Modest</span>{% endif %}
+  </div>
+
+  {% if ran_out or not outfits %}
+    <div class="empty-state">
+      <h1>{{ "That's everything for now" if ran_out else "Not enough to make an outfit yet" }}</h1>
+      <p class="meals-lead">{{ "You've seen every outfit we could make today." if ran_out else "Add a few more pieces, like a top, a bottom and shoes, and we can put something together." }}</p>
+      <a class="button button-primary" href="{{ url_for('wardrobe.add') if not ran_out else url_for('wardrobe.home') }}">{{ 'Add a piece' if not ran_out else 'Start again' }}</a>
+    </div>
+  {% endif %}
+
+  {% for o in outfits %}
+    {% if loop.first %}
+      <h1>Wear this today</h1>
+      {{ outfit_card(o, true) }}
+      <div class="task-actions">
+        <form method="post" action="{{ url_for('wardrobe.worn') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="ids" value="{{ o.ids | join(',') }}">
+          <button type="submit" class="button button-primary">I'll wear this</button>
+        </form>
+        <form method="post" action="{{ url_for('wardrobe.pick') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="occasion" value="{{ occasion }}">
+          <input type="hidden" name="weather" value="{{ weather_choice }}">
+          {% if rain %}<input type="hidden" name="rain" value="on">{% endif %}
+          <input type="hidden" name="skipped" value="{{ (skipped ~ ',' ~ o.key) if skipped else o.key }}">
+          <button type="submit" class="button button-outline">Not this one</button>
+        </form>
+      </div>
+      {% if outfits | length > 1 %}<h2 class="alts-title">Or try</h2>{% endif %}
+    {% else %}
+      {{ outfit_card(o) }}
+    {% endif %}
+  {% endfor %}
+</section>
+{% endblock %}

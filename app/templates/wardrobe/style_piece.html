@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "wardrobe/_macros.html" import head, piece_fields %}
+{% block title %}Style one piece · Decision Ease{% endblock %}
+{% block head %}{{ head() }}{% endblock %}
+{% block content %}
+<section class="meals-shell wardrobe-shell page-shell">
+  <a class="back-link" href="{{ url_for('wardrobe.home') }}">← Back to Wardrobe</a>
+  <span class="eyebrow">STYLE ONE PIECE</span>
+  <h1>What goes with it?</h1>
+  <p class="meals-lead">Got a piece and no idea what to wear it with? Or thinking about buying something? Describe it and we'll say what goes with it. Nothing is saved.</p>
+  <form method="post" class="filter-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ piece_fields(form, kind_groups, colours, patterns) }}
+    <button type="submit" class="button button-primary button-block">Show me what goes with it</button>
+  </form>
+</section>
+{% endblock %}

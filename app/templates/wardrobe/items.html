@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "wardrobe/_macros.html" import head, piece %}
+{% from "tasks/_macros.html" import action %}
+{% block title %}My clothes · Decision Ease{% endblock %}
+{% block head %}{{ head() }}{% endblock %}
+{% block content %}
+<section class="meals-shell wardrobe-shell page-shell">
+  <a class="back-link" href="{{ url_for('wardrobe.home') }}">← Back to Wardrobe</a>
+  <span class="eyebrow">MY CLOTHES</span>
+  <h1>{{ count }} {{ 'piece' if count == 1 else 'pieces' }}</h1>
+  {% if not groups %}
+    <p class="meals-lead">Nothing here yet. Add one piece to begin.</p>
+  {% endif %}
+  {% for g in groups %}
+    <h2 class="group-title">{{ g.label }}</h2>
+    <ul class="item-list">
+      {% for c in g.cards %}
+        <li class="item-row">
+          {{ piece(c) }}
+          <div class="item-actions">
+            <a class="button button-small button-outline" href="{{ url_for('wardrobe.ideas', item_id=c.id) }}">What goes with it?</a>
+            <a class="button button-small button-outline" href="{{ url_for('wardrobe.edit', item_id=c.id) }}">Edit</a>
+            {{ action(url_for('wardrobe.delete', item_id=c.id), 'Remove', '', 'outline', 'Remove this piece and its photo?') }}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endfor %}
+  {% if count < max_items %}<a class="button button-primary" href="{{ url_for('wardrobe.add') }}">＋ Add a piece</a>{% endif %}
+</section>
+{% endblock %}

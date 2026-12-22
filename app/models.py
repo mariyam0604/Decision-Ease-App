@@ -84,6 +84,21 @@ class User(UserMixin, db.Model):
                 "created_at": t.created_at.isoformat() if t.created_at else None,
                 "completed_at": t.completed_at.isoformat() if t.completed_at else None,
             })
+        from .wardrobe.profile import load_style
+        from .wardrobe.models import WardrobeItem
+
+        wardrobe = []
+        for item in self.wardrobe_items.order_by(WardrobeItem.id):
+            photo = None
+            if item.photo is not None:
+                import base64
+                photo = "data:image/webp;base64," + base64.b64encode(bytes(item.photo.display)).decode("ascii")
+            wardrobe.append({
+                "kind": item.kind, "colour": item.colour, "pattern": item.pattern,
+                "added_at": item.created_at.isoformat() if item.created_at else None,
+                "last_worn_at": item.last_worn_at.isoformat() if item.last_worn_at else None,
+                "photo": photo,
+            })
         return {
             "email": self.email,
             "display_name": self.display_name,
@@ -94,6 +109,8 @@ class User(UserMixin, db.Model):
             "recently_viewed_recipes": [v.recipe_slug for v in
                                         self.recipe_views.order_by(RecipeView.viewed_at.desc())],
             "tasks": tasks,
+            "wardrobe_style": load_style(self),
+            "wardrobe_items": wardrobe,
         }
 
 
