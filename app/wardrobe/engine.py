@@ -490,7 +490,12 @@ def _fill_bonus(pieces: dict, ctx: Context) -> float:
         signature = set()
         for culture in ctx.cultures:
             signature |= set(CULTURES[culture][2].split())
-        bonus += min(10.0, sum((5.0 if p.slot in ("top", "onepiece") else 2.0) for p in pieces.values() if p.kind in signature))
+        # Traditional dress (kurta, shalwar...) should clearly show. For styles that are more a look than a
+        # costume (Japanese, Korean, Thai...) one signature piece must not take over every outfit.
+        strong = bool(ctx.cultures & {"pakistani", "indian"})
+        top_weight, other_weight, cap = (5.0, 2.0, 10.0) if strong else (1.5, 1.0, 3.0)
+        bonus += min(cap, sum((top_weight if p.slot in ("top", "onepiece") else other_weight)
+                              for p in pieces.values() if p.kind in signature))
     return bonus
 
 
@@ -516,8 +521,11 @@ def suggest_outfits(pieces, ctx: Context, anchor: Piece | None = None, skipped=(
         seen, spread = {}, []
         for b in ranked:
             colours = tuple(sorted(p.colour for p in b.values()))
-            if seen.get(colours, 0) >= 3 or any(seen.get(("c", c), 0) >= 14 for c in colours):
+            lead = (b.get("onepiece") or b.get("top") or b.get("bottom")).kind
+            if (seen.get(colours, 0) >= 3 or any(seen.get(("c", c), 0) >= 14 for c in colours)
+                    or seen.get(("lead", lead), 0) >= 25):
                 continue
+            seen[("lead", lead)] = seen.get(("lead", lead), 0) + 1
             seen[colours] = seen.get(colours, 0) + 1
             for c in colours:
                 seen[("c", c)] = seen.get(("c", c), 0) + 1
@@ -533,22 +541,42 @@ def suggest_outfits(pieces, ctx: Context, anchor: Piece | None = None, skipped=(
         o.score += rng.uniform(-1.5, 1.5)  # steady during a day, a little different each day
     outfits = [o for o in outfits if o.key not in skipped]
     outfits.sort(key=lambda o: -o.score)
+    def _lead_kind(o):
+        lead = o.pieces.get("onepiece") or o.pieces.get("top")
+        return lead.kind if lead else None
+
     def shape(o):  # which kinds are used, ignoring colour
         return tuple(sorted(p.kind for p in o.pieces.values()))
 
     def palette(o):
         return frozenset(p.colour for p in o.pieces.values())
 
+    def base_of(x):
+        return set(x.pieces.get(sl) for sl in BASE_PARTS if sl in x.pieces)
+
+    def same_bottom(x, y):
+        return bool(x.pieces.get("bottom") and y.pieces.get("bottom") and x.pieces["bottom"].kind == y.pieces["bottom"].kind)
+
+    def too_alike(o, c, level):
+        """level 0: share a base piece. Higher levels add rules for suggested outfits, strictest first."""
+        if base_of(o) & base_of(c):
+            return True
+        if not fill:
+            return False
+        if shape(o) == shape(c) or palette(o) == palette(c):
+            return level <= 3
+        if level <= 1 and (_lead_kind(o) == _lead_kind(c) or same_bottom(o, c)):
+            return True
+        return level == 2 and _lead_kind(o) == _lead_kind(c)
+
     chosen = []
-    for o in outfits:
-        if len(chosen) == count:
-            break
-        base_of = lambda x: set(x.pieces.get(sl) for sl in BASE_PARTS if sl in x.pieces)
-        if any(base_of(o) & base_of(c) for c in chosen):
-            continue
-        if fill and any(shape(o) == shape(c) or palette(o) == palette(c) for c in chosen):
-            continue  # a colour swap or the same colours again is not a different idea
-        chosen.append(o)
+    # Strictest rules first. If they leave too few outfits, relax them one step at a time.
+    for level in ((1, 2, 3) if fill else (0,)):
+        for o in outfits:
+            if len(chosen) == count:
+                break
+            if o not in chosen and not any(too_alike(o, c, level) for c in chosen):
+                chosen.append(o)
     for o in outfits:  # not enough different ones: fill up
         if len(chosen) == count:
             break

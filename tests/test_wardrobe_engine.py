@@ -318,3 +318,22 @@ def test_colours_vary_across_not_this_one_clicks():
             seen |= {p.colour for o in outs for p in o.pieces.values()}
         assert len(seen) >= 7, (occasion, sorted(seen))
         assert seen - {"white", "black", "navy", "beige", "grey", "brown", "cream", "khaki", "denim"}, occasion
+
+
+def test_one_signature_piece_does_not_take_over_every_outfit():
+    for culture in ("japanese", "chinese", "korean", "thai"):
+        count = total = 0
+        for occasion in ("everyday", "work", "date", "party"):
+            outs = e.suggest_outfits([], ctx(temp=22, occasion=occasion, cultures=frozenset({culture})), fill=True)
+            count += sum("mandarin-shirt" in {p.kind for p in o.pieces.values()} for o in outs)
+            total += len(outs)
+            leads = [(o.pieces.get("onepiece") or o.pieces["top"]).kind for o in outs]
+            assert len(set(leads)) == len(leads), (culture, occasion, leads)
+        assert count <= total * 0.5, (culture, count, total)
+
+
+def test_shorts_only_appear_for_everyday_or_exercise():
+    for occasion in ("work", "date", "party", "formal", "festive"):
+        for temp in (14, 22, 32):
+            for o in e.suggest_outfits([], ctx(temp=temp, occasion=occasion), fill=True):
+                assert "shorts" not in {p.kind for p in o.pieces.values()}, (occasion, temp)
