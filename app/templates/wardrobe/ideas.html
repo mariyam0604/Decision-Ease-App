@@ -14,11 +14,11 @@
   {% if tips %}<div class="tips"><h2>Quick tips</h2><ul>{% for t in tips %}<li>{{ t }}</li>{% endfor %}</ul></div>{% endif %}
 
   {% if outfits %}
-    <h2>Outfits from your clothes</h2>
+    <h2>Outfit ideas</h2>
     {% for o in outfits %}{{ outfit_card(o, loop.first) }}{% endfor %}
   {% elif not modest_note %}
-    <h2>Outfits from your clothes</h2>
-    <p class="meals-lead">You don't own enough pieces to make a full outfit with this yet. The ideas below show what to look for.</p>
+    <h2>Outfit ideas</h2>
+    <p class="meals-lead">We couldn't build a full outfit around this piece. The ideas below show what to look for.</p>
   {% endif %}
 
   {% if ideas %}

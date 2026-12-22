@@ -229,3 +229,63 @@ VIBES = {
     "classic": "Classic", "minimal": "Minimal", "smart": "Smart", "relaxed": "Relaxed",
     "streetwear": "Streetwear", "sporty": "Sporty", "preppy": "Preppy",
 }
+
+
+# Colours that make sense for a kind when we suggest one the person doesn't own (no white denim jacket,
+# no khaki trainers). Kinds not listed can be any colour. Only suggestions use this; your own clothes are
+# whatever colour they are.
+KIND_COLOURS = {
+    "sneakers": "white black grey navy beige",
+    "sports-shoes": "white black grey navy",
+    "loafers": "black brown navy beige",
+    "formal-shoes": "black brown navy",
+    "flats": "black beige white navy brown",
+    "heels": "black beige white navy maroon",
+    "boots": "black brown beige olive",
+    "sandals": "brown black beige white",
+    "khussa": "brown mustard maroon black cream beige",
+    "jeans": "denim black grey white navy",
+    "denim-jacket": "denim black white",
+    "joggers": "grey black navy olive",
+    "leggings": "black grey navy maroon",
+    "shorts": "khaki denim black navy white beige",
+    "chinos": "beige khaki navy olive grey cream brown black",
+    "trousers": "black navy grey beige khaki brown olive cream",
+    "tailored-trousers": "black navy grey beige brown cream",
+    "wide-leg": "black navy grey beige cream white brown olive",
+    "puffer": "black navy olive grey beige",
+    "coat": "black navy beige grey brown olive",
+    "trench": "beige khaki black navy",
+    "blazer": "black navy grey beige brown",
+    "waistcoat": "black navy grey maroon cream",
+    "hoodie": "grey black navy white olive maroon",
+    "sweater": "grey black navy beige cream olive maroon brown",
+    "tshirt": "white black grey navy beige olive maroon teal mustard blue pink",
+    "tank": "white black grey navy beige pink",
+}
+
+
+def colours_for_kind(slug: str, preferred) -> list:
+    """The colours in `preferred` that suit this kind, in that order, then the rest of its usual colours."""
+    allowed = KIND_COLOURS.get(slug)
+    if allowed is None:
+        return list(preferred)
+    names = allowed.split()
+    return [c for c in preferred if c in names] + [c for c in names if c not in preferred]
+
+
+# "I usually wear": women's, men's or no preference. Only used when we suggest pieces the person may not own,
+# so someone who shops for men isn't shown blouses and skirts. Their own clothes are never filtered.
+WOMENS_ONLY = frozenset({"blouse", "crop-top", "kurti", "skirt-midi", "skirt-mini", "dress-maxi", "dress-midi",
+                         "dress-mini", "jumpsuit", "abaya", "cheongsam", "heels", "flats", "palazzo", "headscarf",
+                         "dupatta"})
+MENS_ONLY = frozenset({"sherwani", "waistcoat"})
+SHOP_CHOICES = {"any": "No preference", "women": "Women's clothes", "men": "Men's clothes"}
+
+
+def suits_shop(slug: str, shop: str) -> bool:
+    if shop == "women":
+        return slug not in MENS_ONLY
+    if shop == "men":
+        return slug not in WOMENS_ONLY
+    return True

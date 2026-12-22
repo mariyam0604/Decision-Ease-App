@@ -353,3 +353,22 @@ def test_export_includes_wardrobe_and_deleting_the_account_removes_it(app, me):
     me.post("/account/delete", data={"password": GOOD_PASSWORD}, follow_redirects=True)
     assert User.query.count() == 0
     assert WardrobeItem.query.count() == 0 and WardrobePhoto.query.count() == 0 and WardrobeProfile.query.count() == 0
+
+
+def test_shop_preference_is_saved_and_shown(me):
+    me.post("/wardrobe/settings", data={"action": "save", "shop": "men"})
+    assert WardrobeProfile.query.one().data()["shop"] == "men"
+    assert re.search(r'value="men"\s+checked', me.get("/wardrobe/settings").get_data(as_text=True))
+    me.post("/wardrobe/settings", data={"action": "save", "shop": "junk"})
+    assert WardrobeProfile.query.one().data()["shop"] == "any"
+
+
+def test_mens_preference_changes_suggestions_for_a_new_person(me):
+    me.post("/wardrobe/settings", data={"action": "save", "shop": "men"})
+    html = me.post("/wardrobe/pick", data={"occasion": "party", "weather": "warm"}).get_data(as_text=True).lower()
+    assert "blouse" not in html and "skirt" not in html and "heels" not in html
+
+
+def test_polo_ideas_page_has_no_traditional_pieces(me):
+    html = me.post("/wardrobe/style", data={"kind": "polo", "colour": "maroon"}).get_data(as_text=True)
+    assert "Shalwar" not in html and "Khussa" not in html and "Dupatta" not in html

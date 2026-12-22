@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "wardrobe/_macros.html" import head %}
+{% from "tasks/_macros.html" import chip_group %}
 {% block title %}My style · Decision Ease{% endblock %}
 {% block head %}{{ head() }}{% endblock %}
 {% block content %}
@@ -10,6 +11,8 @@
   <p class="meals-lead">Pick as many as you like, or none. These are gentle preferences, not rules. They're saved encrypted.</p>
   <form method="post" class="filter-form" id="style-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ chip_group('shop', 'What do you usually wear?', shop_options, style.shop) }}
+    <p class="hint">Only used when we suggest clothes you haven't added. Your own clothes are never filtered.</p>
     <fieldset class="choice-group">
       <legend>Cultural style</legend>
       <div class="chips">

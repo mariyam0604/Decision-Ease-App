@@ -1,10 +1,10 @@
 """Style choices and place, saved encrypted."""
 from ..extensions import db
-from .catalog import CULTURES, VIBES
+from .catalog import CULTURES, SHOP_CHOICES, VIBES
 from .models import WardrobeProfile
 from .weather import valid_coordinates
 
-EMPTY = {"cultures": [], "vibes": [], "modest": False, "place": None}
+EMPTY = {"cultures": [], "vibes": [], "modest": False, "shop": "any", "place": None}
 
 
 def load_style(user) -> dict:
@@ -20,15 +20,17 @@ def load_style(user) -> dict:
         "cultures": sorted(c for c in data.get("cultures", []) if c in CULTURES),
         "vibes": sorted(v for v in data.get("vibes", []) if v in VIBES),
         "modest": bool(data.get("modest")),
+        "shop": data.get("shop") if data.get("shop") in SHOP_CHOICES else "any",
         "place": {"name": str(place["name"])[:120], "lat": float(place["lat"]), "lon": float(place["lon"])} if place else None,
     }
 
 
-def save_style(user, *, cultures, vibes, modest, place) -> None:
+def save_style(user, *, cultures, vibes, modest, place, shop="any") -> None:
     payload = {
         "cultures": sorted(c for c in cultures if c in CULTURES),
         "vibes": sorted(v for v in vibes if v in VIBES),
         "modest": bool(modest),
+        "shop": shop if shop in SHOP_CHOICES else "any",
         "place": place,
     }
     if user.wardrobe_profile is None:

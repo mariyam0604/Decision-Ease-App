@@ -7,7 +7,7 @@ from sqlalchemy import func
 from ..extensions import db, limiter
 from ..meals.routes import MOOD_LABELS  # noqa: F401  (kept for a shared look)
 from . import engine, images, weather
-from .catalog import (CATEGORIES, CATEGORY_LABELS, COLOURS, CULTURES, KINDS, OCCASIONS, PATTERNS, VIBES,
+from .catalog import (colours_for_kind, SHOP_CHOICES, CATEGORIES, CATEGORY_LABELS, COLOURS, CULTURES, KINDS, OCCASIONS, PATTERNS, VIBES,
                       WEATHER_CHOICES)
 from .engine import Context, Piece
 from .models import WardrobeItem, WardrobePhoto
@@ -57,7 +57,7 @@ def _photo_ids() -> set:
 
 def _context(style: dict, occasion: str, temp: float, rain: bool) -> Context:
     return Context(temp=temp, rain=rain, occasion=occasion, cultures=frozenset(style["cultures"]),
-                   vibes=frozenset(style["vibes"]), modest=style["modest"], today=datetime.now(timezone.utc).date())
+                   vibes=frozenset(style["vibes"]), modest=style["modest"], shop=style["shop"], today=datetime.now(timezone.utc).date())
 
 
 def _clean(value, allowed, default=None):
@@ -256,6 +256,9 @@ def photo(item_id, size):
 
 
 # ----------------------------------------------------------- one piece ----
+_BY_LABEL = {v[0]: k for k, v in COLOURS.items()}
+
+
 def _ideas_page(anchor: Piece, saved_item=None):
     style = load_style(current_user)
     occasion = _clean(request.values.get("occasion"), OCCASIONS, "everyday")
@@ -275,7 +278,14 @@ def _ideas_page(anchor: Piece, saved_item=None):
     idea_views = []
     for idea in ideas:
         cols, kinds = idea["colours"], idea["kinds"]
-        pairs = [(cols[i], kinds[j]) for i, j in ((0, 0), (1, 0), (0, 1)) if i < len(cols) and j < len(kinds)]
+        by_label = _BY_LABEL
+        pairs = []
+        for kind_label in kinds[:2]:
+            slug = next((k.slug for k in KINDS.values() if k.label == kind_label), None)
+            slugs = [by_label[c] for c in cols if c in by_label]
+            fitting = colours_for_kind(slug, slugs)[:2] if slug else []
+            pairs += [(COLOURS[c][0], kind_label) for c in fitting]
+        pairs = pairs[:3]
         searches = [{"colour": c, "kind": k, "url": _search_link(c, k, style["modest"])} for c, k in pairs]
         idea_views.append({"slot": idea["slot"], "colours": idea["colours"], "kinds": idea["kinds"],
                            "owned": [_card(p, photo_ids) for p in idea["owned"]], "have_none": idea["have_none"],
@@ -341,13 +351,14 @@ def settings():
         cultures = [c for c in request.form.getlist("cultures") if c in CULTURES]
         vibes = [v for v in request.form.getlist("vibes") if v in VIBES]
         modest = request.form.get("modest") == "on"
+        shop = _clean(request.form.get("shop"), SHOP_CHOICES, "any")
         place = style["place"]
         if action == "search":
             searched = " ".join(request.form.get("city", "").split())[:80]
             places = weather.search_places(searched)
             if not places:
                 flash("We couldn't find that place. Check the spelling, or try a bigger nearby city.", "error")
-            style = {"cultures": cultures, "vibes": vibes, "modest": modest, "place": place}
+            style = {"cultures": cultures, "vibes": vibes, "modest": modest, "shop": shop, "place": place}
         else:
             if action == "clear_place":
                 place = None
@@ -360,11 +371,12 @@ def settings():
                     pass
             elif action == "use_location" and weather.valid_coordinates(request.form.get("lat"), request.form.get("lon")):
                 place = {"name": "Your location", "lat": round(float(request.form["lat"]), 2), "lon": round(float(request.form["lon"]), 2)}
-            save_style(current_user, cultures=cultures, vibes=vibes, modest=modest, place=place)
+            save_style(current_user, cultures=cultures, vibes=vibes, modest=modest, place=place, shop=shop)
             if action == "save":
                 flash("Your style is saved. We'll use it for every outfit.", "success")
                 return redirect(url_for("wardrobe.home"))
             flash("Saved.", "success")
             return redirect(url_for("wardrobe.settings"))
     return render_template("wardrobe/settings.html", active_page="wardrobe", style=style, places=places, searched=searched,
-                           cultures=[(k, v[0], v[3]) for k, v in CULTURES.items()], vibes=list(VIBES.items()))
+                           cultures=[(k, v[0], v[3]) for k, v in CULTURES.items()], vibes=list(VIBES.items()),
+                           shop_options=list(SHOP_CHOICES.items()))

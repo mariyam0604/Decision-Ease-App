@@ -218,3 +218,91 @@ def test_anchor_with_fill_gives_complete_outfits():
     anchor = P(None, "shirt", "navy")
     outs = e.suggest_outfits([], ctx(temp=20), anchor=anchor, fill=True)
     assert outs and all("bottom" in o.pieces and "shoes" in o.pieces for o in outs)
+
+
+# ------------------------------------------------ sensible suggestions ----
+def _kinds(outfits):
+    return {p.kind for o in outfits for p in o.pieces.values()}
+
+
+def test_traditional_pieces_are_not_suggested_with_a_polo_shirt():
+    anchor = P(None, "polo", "maroon")
+    for temp in (28, 18, 5):
+        c0 = ctx(temp=temp)
+        assert not _kinds(e.suggest_outfits([], c0, anchor=anchor, fill=True)) & {"shalwar", "khussa", "dupatta", "waistcoat"}
+        for idea in e.pairing_ideas(anchor, [], c0):
+            assert not {"Shalwar or churidar", "Khussa or kolhapuri", "Dupatta"} & set(idea["kinds"])
+
+
+def test_traditional_pieces_still_come_with_a_traditional_anchor_or_style():
+    outs = e.suggest_outfits([], ctx(temp=24), anchor=P(None, "kurta", "teal"), fill=True)
+    assert outs and all("kurta" in {p.kind for p in o.pieces.values()} and "bottom" in o.pieces for o in outs)
+    outs = e.suggest_outfits([], ctx(temp=24, cultures=frozenset({"pakistani"})), fill=True)
+    assert _kinds(outs) & {"kurta", "shalwar"}
+
+
+def test_owned_traditional_pieces_are_not_paired_with_a_polo():
+    owned = [P(1, "shalwar", "white"), P(2, "khussa", "brown"), P(3, "chinos", "beige")]
+    outs = e.suggest_outfits(owned, ctx(temp=22), anchor=P(None, "polo", "maroon"), fill=True)
+    assert not _kinds(outs) & {"shalwar", "khussa"}
+
+
+def test_workout_outfits_have_no_coats_and_only_exercise_clothes():
+    for temp in (30, 15, 3):
+        for rain in (False, True):
+            for o in e.suggest_outfits([], ctx(temp=temp, rain=rain, occasion="workout"), fill=True):
+                assert "outer" not in o.pieces
+                assert all(p.info.sport for p in o.pieces.values()), [p.kind for p in o.pieces.values()]
+
+
+def test_owned_coats_are_not_used_for_a_workout():
+    owned = [P(1, "puffer", "black"), P(2, "hoodie", "grey"), P(3, "joggers", "black"), P(4, "sports-shoes", "white")]
+    for o in e.suggest_outfits(owned, ctx(temp=2, occasion="workout"), fill=True):
+        assert "puffer" not in {p.kind for p in o.pieces.values()}
+
+
+def test_a_layer_is_not_added_when_it_would_be_too_warm():
+    for o in e.suggest_outfits([], ctx(temp=24), fill=True):
+        assert not {"puffer", "coat"} & {p.kind for p in o.pieces.values()}
+
+
+def test_suggested_colours_suit_the_item():
+    for occasion in ("everyday", "work", "party"):
+        for o in e.suggest_outfits([], ctx(temp=15, occasion=occasion), fill=True):
+            for p in o.pieces.values():
+                allowed = c.KIND_COLOURS.get(p.kind)
+                assert allowed is None or p.colour in allowed.split(), (p.kind, p.colour)
+
+
+def test_alternatives_are_different_ideas_not_colour_swaps():
+    for occasion in ("everyday", "work", "party"):
+        outs = e.suggest_outfits([], ctx(temp=20, occasion=occasion), fill=True)
+        shapes = {tuple(sorted(p.kind for p in o.pieces.values())) for o in outs}
+        palettes = {frozenset(p.colour for p in o.pieces.values()) for o in outs}
+        assert len(shapes) == len(outs) and len(palettes) == len(outs)
+
+
+def test_shopping_preference_filters_suggestions_but_never_owned_clothes():
+    for shop, banned in (("men", {"blouse", "skirt-midi", "skirt-mini", "dress-midi", "dress-maxi", "dress-mini", "heels"}),
+                         ("women", {"sherwani", "waistcoat"})):
+        for occasion in ("everyday", "party", "work"):
+            outs = e.suggest_outfits([], ctx(temp=22, occasion=occasion, shop=shop), fill=True)
+            assert not _kinds(outs) & banned
+    mine = [P(1, "blouse", "pink"), P(2, "skirt-midi", "navy"), P(3, "flats", "white")]
+    outs = e.suggest_outfits(mine, ctx(temp=22, shop="men"), fill=True)
+    assert "blouse" in _kinds(outs)
+
+
+def test_no_joggers_for_work_or_dates():
+    for occasion in ("work", "date", "party", "formal"):
+        for o in e.suggest_outfits([], ctx(temp=20, occasion=occasion), fill=True):
+            assert not {"joggers", "leggings"} & {p.kind for p in o.pieces.values()}
+
+
+def test_owned_matches_must_fit_weather_and_dressiness():
+    anchor = P(None, "polo", "maroon")
+    owned = [P(1, "puffer", "black"), P(2, "denim-jacket", "denim"), P(3, "blazer", "black")]
+    hot = {p.kind for i in e.pairing_ideas(anchor, owned, ctx(temp=32)) for p in i["owned"]}
+    assert not hot & {"puffer", "denim-jacket", "blazer"}
+    cold = {p.kind for i in e.pairing_ideas(anchor, owned, ctx(temp=4)) for p in i["owned"]}
+    assert "puffer" in cold
