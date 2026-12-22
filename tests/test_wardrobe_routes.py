@@ -372,3 +372,9 @@ def test_mens_preference_changes_suggestions_for_a_new_person(me):
 def test_polo_ideas_page_has_no_traditional_pieces(me):
     html = me.post("/wardrobe/style", data={"kind": "polo", "colour": "maroon"}).get_data(as_text=True)
     assert "Shalwar" not in html and "Khussa" not in html and "Dupatta" not in html
+
+
+def test_every_outfit_shown_can_be_chosen(me):
+    html = me.post("/wardrobe/pick", data={"occasion": "date", "weather": "warm"}).get_data(as_text=True)
+    assert html.count("wardrobe/worn") == 3  # the main outfit and both alternatives
+    assert "I&#39;ll wear this one" in html or "I'll wear this one" in html

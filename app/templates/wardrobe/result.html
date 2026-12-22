@@ -45,6 +45,13 @@
       {% if outfits | length > 1 %}<h2 class="alts-title">Or try</h2>{% endif %}
     {% else %}
       {{ outfit_card(o) }}
+      <div class="task-actions alt-actions">
+        <form method="post" action="{{ url_for('wardrobe.worn') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="ids" value="{{ o.ids | join(',') }}">
+          <button type="submit" class="button button-primary">I'll wear this one</button>
+        </form>
+      </div>
     {% endif %}
   {% endfor %}
 </section>
